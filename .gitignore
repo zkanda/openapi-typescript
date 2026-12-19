@@ -1,7 +1,9 @@
 .DS_Store
+AGENTS.local.md
 dist
 node_modules
 coverage
+test-results
 
 packages/typehold/test/fixtures/cli-outputs/out
 
