@@ -1,0 +1,38 @@
+{
+  "name": "typehold-helpers",
+  "description": "TypeScript helpers for consuming typehold types",
+  "version": "0.2.1",
+  "author": "zkanda (https://github.com/zkanda)",
+  "contributors": [
+    "Drew Powers (https://github.com/drwpow)"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./*": "./*"
+  },
+  "homepage": "https://github.com/zkanda/typehold/tree/main/packages/typehold-helpers#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zkanda/typehold",
+    "directory": "packages/typehold-helpers"
+  },
+  "bugs": {
+    "url": "https://github.com/zkanda/typehold/issues"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "format": "vp fmt",
+    "lint": "vp check"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

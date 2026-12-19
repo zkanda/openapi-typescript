@@ -1,12 +1,12 @@
 {
-  "name": "openapi-typescript-monorepo",
+  "name": "typehold-monorepo",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "author": {
-    "name": "Drew Powers",
-    "email": "drew@pow.rs"
-  },
+  "author": "zkanda (https://github.com/zkanda)",
+  "contributors": [
+    "Drew Powers (https://github.com/drwpow)"
+  ],
   "packageManager": "pnpm@12.14.0",
   "scripts": {
     "build": "vp run --filter \"./packages/*\" build",
@@ -31,7 +31,7 @@
   },
   "size-limit": [
     {
-      "path": "packages/openapi-fetch/dist/index.mjs",
+      "path": "packages/typehold-fetch/dist/index.mjs",
       "limit": "7.5 kB",
       "brotli": false
     }

@@ -1,24 +1,20 @@
-# openapi-typescript Docs
+# Typehold docs
 
-Docs site powered by [Vitepress](https://vitepress.dev/), an ergonomic docs site template powered by Vite.
+## typehold
 
-Lives at [https://openapi-ts.dev](https://openapi-ts.dev).
+- [Introduction](./introduction.md): setup and basic usage
+- [Command line](./cli.md)
+- [Node.js API](./node.md)
+- [Examples](./examples.md)
+- [Advanced](./advanced.md): debugging, and how to write schemas that give good types
+- [Migration guide](./migration-guide.md)
 
-## Setup
+## typehold-fetch
 
-Setup requires the latest version of [Node.js](https://nodejs.org/en) and [pnpm](https://pnpm.io/). With both installed, run:
+- [Getting started](./typehold-fetch/index.md)
+- [API](./typehold-fetch/api.md)
+- [Middleware and auth](./typehold-fetch/middleware-auth.md)
+- [Testing](./typehold-fetch/testing.md)
+- [Examples](./typehold-fetch/examples.md)
 
-```
-pnpm i
-pnpm run dev
-```
-
-That will launch the docs site at `http://localhost:5173`.
-
-## Editing
-
-All content lives in `.md` files that feature normal Markdown content [with powerful Vitepress extensions](https://vitepress.dev/guide/markdown).
-
-## Contributing
-
-Docs contributions are welcome! See the [root README](../README.md) for setup.
+[About Typehold](./about.md)

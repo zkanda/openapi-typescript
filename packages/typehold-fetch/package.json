@@ -1,0 +1,72 @@
+{
+  "name": "typehold-fetch",
+  "description": "Fast, type-safe fetch client for your OpenAPI schema. Only 6 kb (min). Works with React, Vue, Svelte, or vanilla JS.",
+  "version": "0.18.1",
+  "author": "zkanda (https://github.com/zkanda)",
+  "contributors": [
+    "Drew Powers (https://github.com/drwpow)"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./*": "./*"
+  },
+  "homepage": "https://github.com/zkanda/typehold/tree/main/packages/typehold-fetch#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zkanda/typehold",
+    "directory": "packages/typehold-fetch"
+  },
+  "bugs": {
+    "url": "https://github.com/zkanda/typehold/issues"
+  },
+  "keywords": [
+    "openapi",
+    "swagger",
+    "rest",
+    "api",
+    "oapi_3",
+    "oapi_3_1",
+    "typescript",
+    "fetch",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "scripts": {
+    "build": "vp pack",
+    "format": "vp fmt",
+    "lint": "vp check",
+    "generate-types": "node test/generate-types.js",
+    "prepack": "vp run build",
+    "pretest": "vp run generate-types",
+    "test": "vp run test:js && vp run test:exports",
+    "test:js": "vp test run",
+    "test:exports": "vp run build && attw --pack .",
+    "test-e2e": "playwright test",
+    "bench:js": "vp test bench",
+    "e2e-vite-build": "vp build test/e2e/app",
+    "e2e-vite-start": "vp preview test/e2e/app",
+    "version": "vp run prepare && vp run build"
+  },
+  "dependencies": {
+    "typehold-helpers": "workspace:^"
+  },
+  "devDependencies": {
+    "typehold": "workspace:^",
+    "express": "5.3.0",
+    "feature-fetch": "0.1.2",
+    "node-forge": "1.4.0",
+    "openapi-typescript-fetch": "2.2.1",
+    "typescript": "catalog:",
+    "undici": "7.30.1",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

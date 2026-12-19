@@ -1,11 +1,6 @@
----
-title: openapi-typescript CLI
-description: The quickest, easiest way to generate types.
----
-
 # CLI
 
-The CLI is the most common way to use openapi-typescript. The CLI can parse JSON and YAML, and validates that all `$ref`s resolve and that `operationId`s are unique. It can parse local and remote schemas.
+The CLI is the most common way to use typehold. The CLI can parse JSON and YAML, and validates that all `$ref`s resolve and that `operationId`s are unique. It can parse local and remote schemas.
 
 ## Transforming an OpenAPI schema to TypeScript
 
@@ -14,13 +9,13 @@ The CLI is the most common way to use openapi-typescript. The CLI can parse JSON
 The simplest way to transform schemas is by specifying an input schema (JSON or YAML), followed by `--output` (`-o`) where you’d like the output to be saved:
 
 ```bash
-npx @zkanda/openapi-typescript schema.yaml -o schema.ts
+npx typehold schema.yaml -o schema.ts
 
 # 🚀 schema.yaml -> schema.ts [50ms]
 ```
 
 ```bash
-npx @zkanda/openapi-typescript https://petstore3.swagger.io/api/v3/openapi.yaml -o petstore.d.ts
+npx typehold https://petstore3.swagger.io/api/v3/openapi.yaml -o petstore.d.ts
 
 # 🚀 https://petstore3.swagger.io/api/v3/openapi.yaml -> petstore.d.ts [250ms]
 ```
@@ -28,38 +23,33 @@ npx @zkanda/openapi-typescript https://petstore3.swagger.io/api/v3/openapi.yaml 
 If no input is given, the schema is read from stdin:
 
 ```bash
-cat schema.yaml | npx @zkanda/openapi-typescript -o schema.ts
+cat schema.yaml | npx typehold -o schema.ts
 ```
 
 ### Multiple schemas
 
 The CLI accepts a single input (a file path or URL, or stdin). To transform multiple schemas, run the CLI once per schema, for example with one npm script per schema:
 
-::: code-group
+`package.json`
 
-```json [package.json]
+```json
 {
   "scripts": {
-    "generate:core": "openapi-typescript ./openapi/openapi.yaml -o ./openapi/openapi.ts",
-    "generate:external": "openapi-typescript ./openapi/external.yaml -o ./openapi/external.ts --additional-properties"
+    "generate:core": "typehold ./openapi/openapi.yaml -o ./openapi/openapi.ts",
+    "generate:external": "typehold ./openapi/external.yaml -o ./openapi/external.ts --additional-properties"
   }
 }
 ```
 
-:::
-
-::: warning
-
-Globbing is not supported. Run openapi-typescript once per schema.
-
-:::
+> [!WARNING]
+> Globbing is not supported. Run typehold once per schema.
 
 ## Auth
 
 The CLI doesn’t send any custom headers or credentials when fetching remote schemas. For non-public schemas, download the schema first with your tool of choice, then pass the local file (or pipe it via stdin):
 
 ```bash
-curl -H "X-API-KEY: $SECRET_KEY" https://api.example.com/v2/openapi.yaml | npx @zkanda/openapi-typescript -o schema.ts
+curl -H "X-API-KEY: $SECRET_KEY" https://api.example.com/v2/openapi.yaml | npx typehold -o schema.ts
 ```
 
 ## Flags

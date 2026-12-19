@@ -1,0 +1,30 @@
+name: Feature request
+description: Propose new functionality or a breaking change
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: Options removed in 8.0 (such as `--enum` and `--root-types`) are not planned to return. See the [migration guide](https://github.com/zkanda/typehold/blob/main/docs/migration-guide.md).
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - typehold
+        - typehold-fetch
+        - typehold-helpers
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How would it work? For the CLI, suggest a flag. For the Node.js API or client, show the code you would write.
