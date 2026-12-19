@@ -73,7 +73,7 @@ describe("createPathBasedClient", () => {
         expect(error).toBeUndefined();
       } else {
         // @ts-expect-error
-        void data.not_a_blogpost_property;
+        assertType(data.not_a_blogpost_property);
         // Check typing of result value.
         expect(data.title).toBe("Blog post title");
       }
