@@ -1,10 +1,74 @@
 # openapi-typescript
 
-## 🤖 How this fork is built
+Turn an OpenAPI 3.0 or 3.1 schema into TypeScript types, and call the API with a
+fetch client that checks every path, parameter, body and response against them.
 
-Most code in this fork is written with AI assistance, guided and reviewed thoroughly by [@zkanda](https://github.com/zkanda) before merging.
+This is a fork of [openapi-ts/openapi-typescript](https://github.com/openapi-ts/openapi-typescript)
+with a smaller generator that doesn't depend on the `typescript` package, so it
+runs whichever TypeScript version your project uses, including TypeScript 7.
 
-## ⚡ Development
+## What you get
+
+| Package                                                                         | What it does                                                        |
+| :------------------------------------------------------------------------------ | :------------------------------------------------------------------ |
+| [`@zkanda/openapi-typescript`](./packages/openapi-typescript)                   | CLI and Node.js API that generate types from a YAML or JSON schema. |
+| [`@zkanda/openapi-fetch`](./packages/openapi-fetch)                             | Type-safe `fetch` client that uses those types.                     |
+| [`@zkanda/openapi-typescript-helpers`](./packages/openapi-typescript-helpers)   | Shared type helpers. Installed with `openapi-fetch`.                |
+
+## Quick start
+
+You need Node.js 22 or later to generate types.
+
+```sh
+npm i -D @zkanda/openapi-typescript
+npm i @zkanda/openapi-fetch
+npx openapi-typescript ./api.yaml -o ./api.d.ts
+```
+
+The input can also be a URL. Then use the types directly, or through the client:
+
+```ts
+import createClient from "@zkanda/openapi-fetch";
+import type { components, paths } from "./api";
+
+type Post = components["schemas"]["Post"];
+
+const client = createClient<paths>({ baseUrl: "https://example.com/v1/" });
+
+const { data, error } = await client.GET("/posts/{id}", {
+  params: { path: { id: "123" } }, // required by the schema, so required here
+});
+
+if (data) {
+  console.log(data.title); // typed from the 200 response
+}
+```
+
+In CI, add `--check` to the same command to fail when the generated file is out of date.
+
+## Coming from the original
+
+- **Package names** are scoped under `@zkanda`. The command is still `openapi-typescript`.
+- **The Node.js API** returns the generated TypeScript as a string, and `transform` returns one too.
+- **Many options are gone**, including `--enum`, `--root-types`, `--immutable` and Redocly config.
+  If you rely on them, stay with the original.
+- **Three packages are gone**: `openapi-react-query`, `swr-openapi` and `openapi-metadata`.
+- **Output is otherwise unchanged** from 7.x for the options that remain, apart from bug fixes.
+
+The [migration guide](./docs/migration-guide.md) has the full list and the steps.
+
+## Documentation
+
+- [Command line](./docs/cli.md): every flag, and generating several schemas.
+- [Node.js API](./docs/node.md): generating types from code, and `transform`.
+- [openapi-fetch](./docs/openapi-fetch/index.md): the client, middleware and framework examples.
+- [Design](./DESIGN.md): how the generator works and the rules the code follows.
+- Changelogs: [openapi-typescript](./packages/openapi-typescript/CHANGELOG.md),
+  [openapi-fetch](./packages/openapi-fetch/CHANGELOG.md).
+
+Found a bug? [Pull requests](https://github.com/zkanda/openapi-typescript/pulls) are welcome.
+
+## Development
 
 This monorepo uses [Vite+](https://viteplus.dev) (`vp`). Never call `pnpm`, `npm`, or `npx` directly.
 
@@ -28,52 +92,10 @@ Commands run from the root apply to every package; from `packages/<name>` they a
 
 Tests import the built `dist/`, so rebuild (or keep `vp run dev` running) before testing. `openapi-fetch` tests also need `openapi-typescript` built.
 
-## 🛠️ How code generation works
+Read the [design notes](./DESIGN.md) before changing the generator or the client's types.
 
-openapi-typescript does not depend on the TypeScript compiler. [`packages/openapi-typescript/src/lib/ts.ts`](./packages/openapi-typescript/src/lib/ts.ts) holds a minimal type AST and printer of its own. TypeScript 7.1 has node factories and a printer again (`typescript/ast/factory`, `typescript/sync`), but we avoid them by choice: printing goes through the native compiler, which is slower for our use and would add about 35 MB to every install, and its formatting could change between releases.
+Most code in this fork is written with AI assistance, guided and reviewed thoroughly by [@zkanda](https://github.com/zkanda) before merging.
 
-```
-OpenAPI spec ──► src/transform/*.ts ──► TypeNode tree ──► astToString() ──► .d.ts
-                 (built with the        (plain objects)    (printer)
-                  ts*() helpers)
-```
+## License
 
-### The AST
-
-Plain objects tagged by `kind`. Only what the generator emits is modeled:
-
-| Node                    | Prints as                        |
-| :---------------------- | :------------------------------- |
-| `keyword`               | `string`, `number`, `never`, …   |
-| `literal`               | `"foo"`, `1`, `true`             |
-| `ref`                   | `components`, `Record<K, V>`     |
-| `indexed`               | `T["key"]`                       |
-| `array`, `tuple`        | `T[]`, `[A, B]`                  |
-| `union`, `intersection` | `A \| B`, `A & B`                |
-| `object`                | `{ key: T; }` (from `Member`s)   |
-| `verbatim`              | text from the `transform` option |
-
-Declarations (`interface`, `alias`, `raw`) wrap these at the top level. A `Member` is a property or index signature with optional `optional`, `readonly`, and JSDoc `comment`.
-
-### Adding output
-
-1. Build nodes with the helpers, not by hand: `tsUnion`, `tsIntersection` (both dedupe primitives), `tsLiteral`, `tsRecord`, `tsOmit`, `tsWithRequired`, `oapiRef` (`$ref` → `components["schemas"]["Foo"]`), `addJSDocComment`.
-2. Add a node kind only when no existing one fits, then give it a case in `printType()`. TypeScript’s exhaustiveness check flags the missing case.
-
-### The printer rule
-
-Formatting is frozen at what TypeScript 5.9’s printer produced: 4-space indent, multi-line object types and tuples, parentheses inside arrays/unions/intersections, and `escapeNonAsciiString()` escaping. The example snapshots in `packages/openapi-typescript/examples/` (GitHub, Stripe, DigitalOcean, Octokit) enforce it, not TypeScript, so later TypeScript formatting changes are not followed. `vp run update:examples` regenerates them; any diff there is a formatting change.
-
-### Validity check
-
-Nothing in the AST stops invalid TypeScript (names and literals are printed verbatim), so every test also type-checks its output. `test/typecheck-output.ts` records each `astToString()` call during a test file, wraps fragments as `type T = …;`, and runs `tsc` over them; names the full document would declare (`components`, `paths`, …) are stubbed. A failure lists the `tsc` errors and the offending source.
-
-## 🔌 openapi-fetch
-
-Types and runtime are written separately: `src/index.d.ts` holds the type inference, `src/index.js` the runtime. Change both together.
-
-Tests check types as well as values:
-
-- Use `assertType<T>(…)` for the inferred type.
-- Use `// @ts-expect-error` to test that invalid input is rejected, scoped to the exact line by splitting the expression.
-- Write type tests out by hand; `test.each` hides errors.
+[MIT](./LICENSE). Originally created by [Drew Powers](https://github.com/drwpow) and the openapi-typescript contributors.
