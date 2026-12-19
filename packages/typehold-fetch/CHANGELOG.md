@@ -1,5 +1,18 @@
 # typehold-fetch
 
+## 0.20.0
+
+### Minor Changes
+
+- 188502e: Path params that would form a `.` or `..` segment now throw an error. They used to send the request to a different path.
+- 188502e: `Blob`, `File`, `ArrayBuffer`, typed array, `URLSearchParams`, and `ReadableStream` bodies are sent as-is instead of as `{}`. Strings are no longer wrapped in quotes when `Content-Type` is set to a non-JSON type.
+
+### Patch Changes
+
+- 188502e: `Readable` and `Writable` (used for all `typehold-fetch` request and response types) no longer break tuples, readonly arrays, `Date`, `Blob`, branded types, and optional `null` properties.
+- Updated dependencies [188502e]
+  - typehold-helpers@0.3.1
+
 ## 0.19.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # typehold-helpers
 
+## 0.3.1
+
+### Patch Changes
+
+- 188502e: `Readable` and `Writable` (used for all `typehold-fetch` request and response types) no longer break tuples, readonly arrays, `Date`, `Blob`, branded types, and optional `null` properties.
+
 ## 0.3.0
 
 ### Minor Changes

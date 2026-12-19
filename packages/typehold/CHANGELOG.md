@@ -1,5 +1,20 @@
 # typehold
 
+## 9.1.0
+
+### Minor Changes
+
+- 188502e: An `allOf` item with no properties no longer adds `Record<string, never>`, which made every property unusable. If it lists `required`, that now applies to the other items.
+- 70d1844: Discriminators now use the right values. Without a `mapping`, a schema’s own `enum` or `const` is kept instead of being replaced by the schema’s name. Properties and response bodies that use `allOf` no longer get their own name as the value, and a schema in several discriminators no longer ends up as `never`. Unions inside unions and schemas with several discriminators get all their values too.
+- 188502e: CLI flags can now come before the schema. `typehold --additional-properties api.yaml` used to wait for stdin forever. Unknown flags, including ones removed in 8.0, are now an error instead of being ignored.
+- d4c1d4f: The `path` passed to the `transform` option now ends in `/items` for array items and `/additionalProperties` for map values. It used to be the path of the array or map itself.
+
+### Patch Changes
+
+- 70d1844: Schemas that extend a `oneOf` or `anyOf` they are part of no longer generate circular types (TS2502).
+- 70d1844: Adding a discriminator no longer makes `required` properties optional in schemas that extend its members.
+- 188502e: Property names containing `%` (e.g. `25%`) no longer crash the generator.
+
 ## 9.0.0
 
 ### Major Changes
