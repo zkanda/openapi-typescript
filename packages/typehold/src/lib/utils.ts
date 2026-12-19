@@ -24,7 +24,12 @@ export function escapePointer<T extends string | number>(fragment: T): T {
 
 /** Unescape a JSON Pointer segment */
 export function unescapePointer(fragment: string): string {
-  return decodeURIComponent(fragment.replace(/~1/g, "/").replace(/~0/g, "~"));
+  const unescaped = fragment.replace(/~1/g, "/").replace(/~0/g, "~");
+  try {
+    return decodeURIComponent(unescaped);
+  } catch {
+    return unescaped; // not percent-encoded, e.g. a property named "25%"
+  }
 }
 
 /** Split a $ref into its URI (if any) and unescaped JSON Pointer segments */

@@ -94,7 +94,9 @@ export default function createClient(clientOptions) {
       // with no body, we should not to set Content-Type
       serializedBody === undefined ||
         // if serialized body is FormData; browser will correctly set Content-Type & boundary expression
-        serializedBody instanceof FormData
+        serializedBody instanceof FormData ||
+        // likewise for a Blob’s own type, etc.
+        (serializedBody === body && isRawBody(body))
         ? {}
         : {
             "Content-Type": "application/json",
@@ -341,34 +343,10 @@ export default function createClient(clientOptions) {
 
 class PathCallForwarder {
   constructor(client, url) {
-    this.client = client;
-    this.url = url;
+    for (const method of ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE"]) {
+      this[method] = (init) => client[method](url, init);
+    }
   }
-
-  GET = (init) => {
-    return this.client.GET(this.url, init);
-  };
-  PUT = (init) => {
-    return this.client.PUT(this.url, init);
-  };
-  POST = (init) => {
-    return this.client.POST(this.url, init);
-  };
-  DELETE = (init) => {
-    return this.client.DELETE(this.url, init);
-  };
-  OPTIONS = (init) => {
-    return this.client.OPTIONS(this.url, init);
-  };
-  HEAD = (init) => {
-    return this.client.HEAD(this.url, init);
-  };
-  PATCH = (init) => {
-    return this.client.PATCH(this.url, init);
-  };
-  TRACE = (init) => {
-    return this.client.TRACE(this.url, init);
-  };
 }
 
 class PathClientProxyHandler {
@@ -614,7 +592,25 @@ export function defaultPathSerializer(pathname, pathParams) {
     }
     nextURL = nextURL.replace(match, style === "label" ? `.${encodeURIComponent(value)}` : encodeURIComponent(value));
   }
+  // URLs resolve "." and ".." segments even when percent-encoded, so there is no way to send these safely
+  if (countDotSegments(nextURL) > countDotSegments(pathname)) {
+    throw new Error(`Unsafe "." or ".." path segment: ${nextURL}`);
+  }
   return nextURL;
+}
+
+/** Count the "." and ".." segments in a URL (plus one) */
+function countDotSegments(url) {
+  return url.split(/\/(?:\.|%2e){1,2}(?![^/?#])/i).length;
+}
+
+/** Can fetch() send this body as-is? (JSON.stringify() would lose its contents) */
+function isRawBody(body) {
+  return (
+    ArrayBuffer.isView(body) ||
+    // (React Native has no ReadableStream)
+    [FormData, Blob, URLSearchParams, ArrayBuffer, globalThis.ReadableStream].some((Raw) => Raw && body instanceof Raw)
+  );
 }
 
 /**
@@ -622,16 +618,20 @@ export function defaultPathSerializer(pathname, pathParams) {
  * @type {import("./index.js").defaultBodySerializer}
  */
 export function defaultBodySerializer(body, headers) {
-  if (body instanceof FormData) {
+  if (isRawBody(body)) {
     return body;
   }
   if (headers) {
     const contentType =
       headers.get instanceof Function
-        ? (headers.get("Content-Type") ?? headers.get("content-type"))
+        ? headers.get("Content-Type")
         : (headers["Content-Type"] ?? headers["content-type"]);
     if (contentType === "application/x-www-form-urlencoded") {
       return new URLSearchParams(body).toString();
+    }
+    // a string is already serialized, unless it’s sent as JSON
+    if (typeof body === "string" && contentType && !/[/+]json\b/i.test(contentType)) {
+      return body;
     }
   }
   return JSON.stringify(body);

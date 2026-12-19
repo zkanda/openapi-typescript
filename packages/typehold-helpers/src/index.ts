@@ -210,6 +210,25 @@ export type $Read<T> = { readonly $read: T };
 /** Marker type for writeOnly properties (excluded from response bodies) */
 export type $Write<T> = { readonly $write: T };
 
+/** Is this property’s type wrapped in the given marker? (`never` and `null` would otherwise match any marker) */
+type HasMarker<T, Marker> = [NonNullable<T>] extends [never] ? false : NonNullable<T> extends Marker ? true : false;
+
+/**
+ * Types to keep as they are: primitives (including branded ones), functions, and class instances such as `Date`, `URL`
+ * (which have `toJSON()`), `Blob`, and `File` (which have `arrayBuffer()`). Mapping over these would break them.
+ */
+type Opaque =
+  | string
+  | number
+  | bigint
+  | boolean
+  | symbol
+  | null
+  | undefined
+  | ((...args: any) => any)
+  | { toJSON(...args: any): any }
+  | { arrayBuffer(): any };
+
 /**
  * Resolve type for reading (responses): strips $Write properties, unwraps $Read
  * - $Read<T> → T (readable), continues recursion
@@ -221,11 +240,13 @@ export type Readable<T> =
     ? never
     : T extends $Read<infer U>
       ? Readable<U>
-      : T extends (infer E)[]
-        ? Readable<E>[]
-        : T extends object
-          ? { [K in keyof T as NonNullable<T[K]> extends $Write<any> ? never : K]: Readable<T[K]> }
-          : T;
+      : T extends Opaque
+        ? T
+        : T extends readonly any[]
+          ? { [K in keyof T]: Readable<T[K]> } // keeps tuples and readonly arrays
+          : T extends object
+            ? { [K in keyof T as HasMarker<T[K], $Write<any>> extends true ? never : K]: Readable<T[K]> }
+            : T;
 
 /**
  * Resolve type for writing (requests): strips $Read properties, unwraps $Write
@@ -238,10 +259,12 @@ export type Writable<T> =
     ? never
     : T extends $Write<infer U>
       ? Writable<U>
-      : T extends (infer E)[]
-        ? Writable<E>[]
-        : T extends object
-          ? { [K in keyof T as NonNullable<T[K]> extends $Read<any> ? never : K]: Writable<T[K]> } & {
-              [K in keyof T as NonNullable<T[K]> extends $Read<any> ? K : never]?: never;
-            }
-          : T;
+      : T extends Opaque
+        ? T
+        : T extends readonly any[]
+          ? { [K in keyof T]: Writable<T[K]> } // keeps tuples and readonly arrays
+          : T extends object
+            ? { [K in keyof T as HasMarker<T[K], $Read<any>> extends true ? never : K]: Writable<T[K]> } & {
+                [K in keyof T as HasMarker<T[K], $Read<any>> extends true ? K : never]?: never;
+              }
+            : T;

@@ -5,7 +5,7 @@ const PORT = Number.parseInt(process.env.PORT || "4173", 10);
 export default defineConfig({
   testMatch: "test/**/*.e2e.ts",
   webServer: {
-    command: "pnpm run e2e-vite-build && pnpm run e2e-vite-start",
+    command: "vp run e2e-vite-build && vp run e2e-vite-start",
     port: PORT,
   },
   use: {

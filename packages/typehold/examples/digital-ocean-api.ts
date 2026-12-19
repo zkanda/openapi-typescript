@@ -12872,7 +12872,7 @@ export interface components {
              * @example 45.55.96.47
              */
             ip?: string;
-            region?: components["schemas"]["region"] & Record<string, never>;
+            region?: components["schemas"]["region"];
             /**
              * @description The Droplet that the floating IP has been assigned to. When you query a floating IP, if it is assigned to a Droplet, the entire Droplet object will be returned. If it is not assigned, the value will be null.
              * @example null
@@ -12929,7 +12929,7 @@ export interface components {
              */
             type: "assign";
         };
-        floating_ip_action_unassign: Omit<components["schemas"]["floatingIPsAction"], "type"> & Record<string, never> & {
+        floating_ip_action_unassign: Omit<components["schemas"]["floatingIPsAction"], "type"> & {
             /**
              * @description discriminator enum property added by typehold
              * @enum {string}
@@ -14840,7 +14840,7 @@ export interface components {
              * @example 45.55.96.47
              */
             ip?: string;
-            region?: components["schemas"]["region"] & Record<string, never>;
+            region?: components["schemas"]["region"];
             /**
              * @description The Droplet that the reserved IP has been assigned to. When you query a reserved IP, if it is assigned to a Droplet, the entire Droplet object will be returned. If it is not assigned, the value will be null.
              * @example null
@@ -14897,7 +14897,7 @@ export interface components {
              */
             type: "assign";
         };
-        reserved_ip_action_unassign: Omit<components["schemas"]["reserved_ip_action_type"], "type"> & Record<string, never> & {
+        reserved_ip_action_unassign: Omit<components["schemas"]["reserved_ip_action_type"], "type"> & {
             /**
              * @description discriminator enum property added by typehold
              * @enum {string}

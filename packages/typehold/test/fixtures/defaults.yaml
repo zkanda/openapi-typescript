@@ -1,0 +1,13 @@
+openapi: "3.1"
+info:
+  title: Defaults
+  version: "1.0"
+paths: {}
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        status:
+          type: string
+          default: new

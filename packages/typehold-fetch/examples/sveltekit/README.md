@@ -8,8 +8,8 @@ Example of using typehold-fetch in [Svelte](https://svelte.dev/docs/svelte/overv
 ## Setup
 
 ```sh
-pnpm i
-pnpm run dev
+vp install
+vp run dev
 ```
 
 You’ll see the server running at `localhost:5173`

@@ -1,5 +1,14 @@
-import type { ErrorResponse, GetResponseContent, OkStatus, SuccessResponse } from "typehold-helpers";
-import { assertType, describe, test } from "vite-plus/test";
+import type {
+  $Read,
+  $Write,
+  ErrorResponse,
+  GetResponseContent,
+  OkStatus,
+  Readable,
+  SuccessResponse,
+  Writable,
+} from "typehold-helpers";
+import { assertType, describe, expectTypeOf, test } from "vite-plus/test";
 
 describe("types", () => {
   describe("GetResponseContent", () => {
@@ -278,6 +287,44 @@ describe("types", () => {
       );
       assertType<Response>({ error: "500 application/json" });
       assertType<Response>({ error: "default application/json" });
+    });
+  });
+
+  describe("Readable/Writable", () => {
+    interface Unmarked {
+      tuple: [string, number][];
+      readonlyArray: readonly { a: string }[];
+      branded: string & { __brand: "id" };
+      date: Date;
+      url: URL;
+      blob: Blob;
+      any: any;
+      unknown: unknown;
+      optionalNull?: null;
+      never?: never;
+      union: { kind: "a"; a: { b: string } } | { kind: "b"; b: number };
+    }
+
+    test("leave types without markers alone", () => {
+      expectTypeOf<Readable<Unmarked>>().toEqualTypeOf<Unmarked>();
+      expectTypeOf<Unmarked>().toExtend<Writable<Unmarked>>();
+      expectTypeOf<Writable<Unmarked>["tuple"]>().toEqualTypeOf<[string, number][]>();
+      expectTypeOf<Writable<Unmarked>["date"]>().toEqualTypeOf<Date>();
+      expectTypeOf<Writable<Unmarked>["optionalNull"]>().toEqualTypeOf<null | undefined>();
+    });
+
+    test("unwrap markers inside tuples and readonly arrays", () => {
+      interface Marked {
+        tuple: [$Read<string>, { r: $Read<string>; w: $Write<number> }];
+        list: readonly { r: $Read<string>; w: $Write<number> }[];
+      }
+      expectTypeOf<Readable<Marked>>().toEqualTypeOf<{
+        tuple: [string, { r: string }];
+        list: readonly { r: string }[];
+      }>();
+      assertType<Writable<Marked>["list"]>([{ w: 1 }]);
+      // @ts-expect-error r is read-only
+      assertType<Writable<Marked>["list"]>([{ w: 1, r: "" }]);
     });
   });
 });

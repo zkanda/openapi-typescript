@@ -1,4 +1,4 @@
-import { assertType, describe, expect, test } from "vite-plus/test";
+import { assertType, describe, expect, test, vi } from "vite-plus/test";
 import type { QuerySerializerOptions } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
@@ -56,6 +56,27 @@ describe("params", () => {
       // assert right name, right type passes
       const result = await client.GET("/resources/{id}", { params: { path: { id: 456 } } });
       expect(result.data).toEqual(resource2);
+    });
+
+    test.each(["..", "."])("%s is rejected", async (id) => {
+      const onRequest = vi.fn(async () => Response.json({}));
+      const client = createObservedClient<any>({}, onRequest);
+      for (const path of ["/books/{id}", "/books/{id}/pages"]) {
+        await expect(client.GET(path, { params: { path: { id } } } as any)).rejects.toThrow("segment");
+      }
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
+    test("dots inside a segment are allowed", async () => {
+      let url = "";
+      const client = createObservedClient<any>({ baseUrl: "https://fake-api.example/v1/../v2" }, async (req) => {
+        url = req.url;
+        return Response.json({});
+      });
+      await client.GET("/files/{name}.json", { params: { path: { name: ".." } } } as any);
+      expect(url).toBe("https://fake-api.example/v2/files/...json");
+      await client.GET("/files/{name}", { params: { path: { name: "../a" } } } as any);
+      expect(url).toBe("https://fake-api.example/v2/files/..%2Fa");
     });
 
     test("typechecks (empty path params)", async () => {

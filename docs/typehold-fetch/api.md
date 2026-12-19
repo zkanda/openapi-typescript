@@ -176,9 +176,21 @@ const { data, error } = await client.PUT("/submit", {
 > For convenience, `typehold-fetch` sets `Content-Type` to `application/json` automatically
 > for any request that provides value for the `body` parameter. When the `bodySerializer` returns an instance of `FormData`,
 > `Content-Type` is omitted, allowing the browser to set it automatically with the correct message part boundary.
+> The same applies to a `Blob`, `File`, `ArrayBuffer`, typed array, `URLSearchParams` or `ReadableStream` body, which is sent as-is.
 >
 > You can also set `Content-Type` manually through `headers` object either in the fetch options,
 > or when instantiating the client.
+
+### Plain text body
+
+A string is sent as JSON (with quotes) by default. To send it unchanged, set its `Content-Type`:
+
+```ts
+const { data, error } = await client.POST("/notes", {
+  body: "Hello",
+  headers: { "Content-Type": "text/plain" },
+});
+```
 
 ### URL-encoded body
 
@@ -199,6 +211,8 @@ const { data, error } = await client.POST("/tokens", {
 ## pathSerializer
 
 Similar to [querySerializer](#queryserializer) and [bodySerializer](#bodyserializer), `pathSerializer` allows you to customize how path parameters are serialized. This is useful when your API uses a non-standard path serialization format, or you want to change the default behavior.
+
+The default serializer throws an error if a parameter would form a `.` or `..` path segment, because URLs resolve these to a different path, even when percent-encoded.
 
 ### Custom Path Serializer
 
