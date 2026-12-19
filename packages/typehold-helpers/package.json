@@ -1,7 +1,7 @@
 {
   "name": "typehold-helpers",
   "description": "TypeScript helpers for consuming typehold types",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "author": "zkanda (https://github.com/zkanda)",
   "contributors": [
     "Drew Powers (https://github.com/drwpow)"
