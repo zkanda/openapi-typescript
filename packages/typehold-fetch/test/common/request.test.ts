@@ -394,8 +394,15 @@ describe("request", () => {
 
     const customFetch = createCustomFetch({});
     const client = createClient<paths>({ baseUrl: "https://fakeurl.example", fetch: customFetch });
+    // (declared on `RequestInit` at the end of this file)
     await client.GET("/resources", {
       customProperty: "value",
     });
   });
 });
+
+declare global {
+  interface RequestInit {
+    customProperty?: string;
+  }
+}

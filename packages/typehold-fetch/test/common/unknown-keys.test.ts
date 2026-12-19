@@ -8,6 +8,13 @@ type Parameters<Query = never, Path = never> = { query?: Query; header?: never; 
 type Cat = { kind: "cat"; lives?: number };
 type Dog = { kind: "dog"; good?: boolean };
 
+// (how a framework or an app adds a fetch option of its own: Next.js declares `next` this way)
+declare global {
+  interface RequestInit {
+    next?: { revalidate?: number };
+  }
+}
+
 interface paths {
   "/items/{id}": {
     get: {
@@ -119,7 +126,22 @@ describe("unknown keys", () => {
     });
   });
 
-  test("still allowed: additionalProperties, wider variables, and extra fetch options", async () => {
+  test("unknown options", async () => {
+    // @ts-expect-error `parms` is not an option
+    await client.GET("/items/{id}", { parms: { path: { id: 1 } } }).catch(() => {});
+    // @ts-expect-error `hedaers` is not an option
+    await client.GET("/items/{id}", { params: { path: { id: 1 } }, hedaers: { a: "b" } });
+    // @ts-expect-error `bdy` is not an option
+    await client.POST("/items", { bdy: { name: "a" } }).catch(() => {});
+    // @ts-expect-error `revalidat` is not part of `next`
+    await client.GET("/items/{id}", { params: { path: { id: 1 } }, next: { revalidat: 60 } });
+    // @ts-expect-error `parms` is not an option
+    await client.request("get", "/items/{id}", { params: { path: { id: 1 } }, parms: 1 });
+    // @ts-expect-error `parms` is not an option
+    await wrapAsPathBasedClient(client)["/items/{id}"].GET({ params: { path: { id: 1 } }, parms: 1 });
+  });
+
+  test("still allowed: additionalProperties, wider variables, and declared fetch options", async () => {
     await client.PATCH("/items", { body: { name: "a", anything: 1 } });
 
     // (TypeScript only reports unknown keys in object literals)
