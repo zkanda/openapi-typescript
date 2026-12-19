@@ -17,4 +17,4 @@
 - [Testing](./typehold-fetch/testing.md)
 - [Examples](./typehold-fetch/examples.md)
 
-[About Typehold](./about.md) · [Docs for openapi-typescript 6.x](./6.x/introduction.md)
+[About Typehold](./about.md)
