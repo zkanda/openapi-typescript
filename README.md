@@ -30,7 +30,7 @@ Tests import the built `dist/`, so rebuild (or keep `vp run dev` running) before
 
 ## 🛠️ How code generation works
 
-openapi-typescript does not depend on the TypeScript compiler. TypeScript 7 dropped the JS API (`ts.factory`, `ts.createPrinter`) the generator used, so [`packages/openapi-typescript/src/lib/ts.ts`](./packages/openapi-typescript/src/lib/ts.ts) holds a minimal type AST and printer of its own.
+openapi-typescript does not depend on the TypeScript compiler. [`packages/openapi-typescript/src/lib/ts.ts`](./packages/openapi-typescript/src/lib/ts.ts) holds a minimal type AST and printer of its own. TypeScript 7.1 has node factories and a printer again (`typescript/ast/factory`, `typescript/sync`), but we avoid them by choice: printing goes through the native compiler, which is slower for our use and would add about 35 MB to every install, and its formatting could change between releases.
 
 ```
 OpenAPI spec ──► src/transform/*.ts ──► TypeNode tree ──► astToString() ──► .d.ts
