@@ -20,7 +20,13 @@ import {
   UNKNOWN,
 } from "../lib/ts.js";
 import { createDiscriminatorProperty, createRef, getEntries, isInUnion, parseRef } from "../lib/utils.js";
-import type { DiscriminatorObject, ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
+import type {
+  ArraySubtype,
+  DiscriminatorObject,
+  ReferenceObject,
+  SchemaObject,
+  TransformNodeOptions,
+} from "../types.js";
 
 /** Top-level types that $refs can point into (see transform/index.ts) */
 const GENERATED_ROOTS = new Set(["paths", "webhooks", "components", "$defs"]);
@@ -322,9 +328,19 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
       // default to `unknown[]`
       let itemType: TypeNode = UNKNOWN;
       // tuple type
-      if (schemaObject.prefixItems || Array.isArray(schemaObject.items)) {
-        const prefixItems = schemaObject.prefixItems ?? (schemaObject.items as (SchemaObject | ReferenceObject)[]);
-        itemType = { kind: "tuple", elements: prefixItems.map((item) => transformSchemaObject(item, itemOptions)) };
+      if (schemaObject.prefixItems) {
+        itemType = {
+          kind: "tuple",
+          elements: schemaObject.prefixItems.map((item, i) =>
+            transformSchemaObject(item, { ...options, path: createRef([options.path, "prefixItems", i]) }),
+          ),
+          rest: getRestItems(schemaObject, itemOptions),
+        };
+      } else if (Array.isArray(schemaObject.items)) {
+        itemType = {
+          kind: "tuple",
+          elements: schemaObject.items.map((item) => transformSchemaObject(item, itemOptions)),
+        };
       }
       // standard array type
       else if (schemaObject.items) {
@@ -527,4 +543,19 @@ function applyAdditionalPropertiesToEnum(
     return tsUnion([unionType, stringAndEmptyObject]);
   }
   return unionType;
+}
+
+/**
+ * The type of the items after `prefixItems`, if any are allowed.
+ * `items` describes them. Without it they can be anything, unless `unevaluatedItems` forbids them.
+ */
+function getRestItems(schemaObject: ArraySubtype, itemOptions: TransformNodeOptions): TypeNode | undefined {
+  const items: unknown = schemaObject.items;
+  if (items === false || (items === undefined && schemaObject.unevaluatedItems === false)) {
+    return undefined;
+  }
+  if (items === undefined || items === true) {
+    return UNKNOWN;
+  }
+  return transformSchemaObject(items as SchemaObject | ReferenceObject, itemOptions);
 }

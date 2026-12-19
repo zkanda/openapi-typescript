@@ -43,19 +43,60 @@ describe("transformSchemaObject > array", () => {
       },
     ],
     [
-      "tuple > prefixItems",
+      "tuple > prefixItems (more items of the `items` type may follow)",
       {
         given: {
           type: "array",
           items: { type: "number" },
-          prefixItems: [{ type: "number" }, { type: "number" }, { type: "number" }],
+          prefixItems: [{ type: "string" }, { type: "string" }],
         },
         want: `[
-    number,
-    number,
-    number
+    string,
+    string,
+    ...number[]
 ]`,
-        // options: DEFAULT_OPTIONS,
+      },
+    ],
+    [
+      "tuple > prefixItems without items (anything may follow)",
+      {
+        given: { type: "array", prefixItems: [{ type: "string" }] },
+        want: `[
+    string,
+    ...unknown[]
+]`,
+      },
+    ],
+    [
+      "tuple > prefixItems, items: false (nothing may follow)",
+      {
+        given: { type: "array", prefixItems: [{ type: "string" }], items: false },
+        want: `[
+    string
+]`,
+      },
+    ],
+    [
+      "tuple > prefixItems, unevaluatedItems: false (nothing may follow)",
+      {
+        given: { type: "array", prefixItems: [{ type: "string" }], unevaluatedItems: false },
+        want: `[
+    string
+]`,
+      },
+    ],
+    [
+      "tuple > prefixItems, items of a union or an array",
+      {
+        given: {
+          type: "array",
+          prefixItems: [{ type: "string" }],
+          items: { oneOf: [{ type: "number" }, { type: "array", items: { type: "boolean" } }] },
+        },
+        want: `[
+    string,
+    ...(number | boolean[])[]
+]`,
       },
     ],
     [
