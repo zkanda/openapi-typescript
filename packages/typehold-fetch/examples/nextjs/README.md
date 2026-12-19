@@ -7,8 +7,8 @@ For an example of fetching clientside, see the [React Query example](../react-qu
 ## Setup
 
 ```sh
-pnpm i
-pnpm run dev
+vp install
+vp run dev
 ```
 
 You’ll see the server running at `localhost:3000`
