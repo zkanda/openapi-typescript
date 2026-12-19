@@ -131,16 +131,23 @@ describe("unknown keys", () => {
     await client.GET("/items/{id}", { params: { path: { id: 1 } }, next: { revalidate: 60 }, cache: "no-store" });
   });
 
-  test("generic wrappers", async () => {
+  // (these fail if the options type is an intersection of several object types, see `FetchOptions`)
+  test("generic wrappers can spread their options", async () => {
     type Path = PathsWithMethod<paths, "get">;
-    async function download<P extends Path>(path: P, init: FetchOptions<paths[P]["get"]>) {
-      // (TypeScript can’t check a generic spread with `parseAs` written inside the call, so it goes in a variable)
-      const options = { ...init, parseAs: "text" as const };
-      const { data } = await client.GET(path, options);
-      expectTypeOf(data).toEqualTypeOf<string | undefined>();
-      return client.GET(path, { ...init });
+    async function wrapper<P extends Path>(path: P, init: FetchOptions<paths[P]["get"]>) {
+      const own: FetchOptions<paths[P]["get"]> = { ...init, baseUrl: "https://example.com", cache: "no-store" };
+      await client.GET(path, own);
+      await client.GET(path, { ...init });
+      await client.GET(path, { ...init, baseUrl: "https://example.com" });
+      await client.GET(path, { ...init, cache: "no-store", next: { revalidate: 60 } });
+      const text = await client.GET(path, { ...init, parseAs: "text" });
+      expectTypeOf(text.data).toEqualTypeOf<string | undefined>();
+      const raw = Math.random() > 2;
+      const maybe = await client.GET(path, { ...init, parseAs: raw ? "blob" : undefined });
+      return maybe.data;
     }
-    await download("/items/{id}", { params: { path: { id: 1 } } });
+    const data = await wrapper("/items/{id}", { params: { path: { id: 1 } } });
+    expectTypeOf(data).toEqualTypeOf<Blob | { name: string } | undefined>();
   });
 
   test("required options are still required", async () => {
