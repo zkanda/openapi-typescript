@@ -198,11 +198,16 @@ export type MaybeOptionalInit<Params, Location extends keyof Params> =
 // What a `parseAs` value says about the response:
 // - a known value: the body is parsed that way
 // - maybe undefined: it may also be parsed as JSON, the default
-// - any value at all (e.g. from a `FetchOptions` variable): unknown, so assume the default
-type ParseAsOption<As> = ParseAs extends As
-  ? {}
+// - any value or undefined (e.g. from a `FetchOptions` variable): unknown, so assume the default
+type ParseAsOption<As> = undefined extends string
+  ? // without strictNullChecks, there’s no telling whether it may be undefined
+    ParseAs extends As
+    ? {}
+    : { parseAs: As }
   : undefined extends As
-    ? { parseAs: NonNullable<As> | "json" }
+    ? ParseAs extends As
+      ? {}
+      : { parseAs: NonNullable<As> | "json" }
     : { parseAs: As };
 
 // Where `parseAs` is inferred from. The optional property alone would drop `undefined` from the
@@ -223,7 +228,7 @@ export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
   Method extends HttpMethod,
   Media extends MediaType,
-> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs | undefined = undefined>(
+> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs | undefined = ParseAs | undefined>(
   url: Path,
   ...init: InitParam<MaybeOptionalInit<Paths[Path], Method>, As>
 ) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
@@ -231,7 +236,7 @@ export type ClientMethod<
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod,
   Path extends PathsWithMethod<Paths, Method>,
-  As extends ParseAs | undefined = undefined,
+  As extends ParseAs | undefined = ParseAs | undefined,
 >(
   method: Method,
   url: Path,
@@ -239,7 +244,7 @@ export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, 
 ) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs | undefined = undefined>(
+  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs | undefined = ParseAs | undefined>(
     ...init: InitParam<MaybeOptionalInit<PathInfo, Method>, As>
   ) => Promise<FetchResponse<PathInfo[Method], ParseAsOption<As>, Media>>;
 };

@@ -1,4 +1,4 @@
-import { assertType, describe, expect, test } from "vite-plus/test";
+import { assertType, describe, expect, expectTypeOf, test } from "vite-plus/test";
 import type { components, paths } from "../common/schemas/common.js";
 import { createObservedClient } from "../helpers.js";
 
@@ -91,5 +91,18 @@ describe("params", () => {
         assertType<undefined>(data);
       }
     });
+  });
+});
+
+describe("parseAs", () => {
+  test("sets the type of data", async () => {
+    const client = createObservedClient<paths>();
+    const params = { path: { id: 1 } };
+    const json = await client.GET("/resources/{id}", { params });
+    expectTypeOf(json.data).toEqualTypeOf<Resource>();
+    const text = await client.GET("/resources/{id}", { params, parseAs: "text" });
+    expectTypeOf(text.data).toEqualTypeOf<string>();
+    const blob = await client.GET("/resources/{id}", { params, parseAs: "blob" });
+    expectTypeOf(blob.data).toEqualTypeOf<Blob>();
   });
 });

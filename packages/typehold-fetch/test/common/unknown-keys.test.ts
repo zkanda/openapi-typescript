@@ -1,3 +1,4 @@
+import type { PathsWithMethod } from "typehold-helpers";
 import { describe, expectTypeOf, test } from "vite-plus/test";
 import { type FetchOptions, type MaybeOptionalInit, type ParseAs, wrapAsPathBasedClient } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
@@ -130,6 +131,18 @@ describe("unknown keys", () => {
     await client.GET("/items/{id}", { params: { path: { id: 1 } }, next: { revalidate: 60 }, cache: "no-store" });
   });
 
+  test("generic wrappers", async () => {
+    type Path = PathsWithMethod<paths, "get">;
+    async function download<P extends Path>(path: P, init: FetchOptions<paths[P]["get"]>) {
+      // (TypeScript can’t check a generic spread with `parseAs` written inside the call, so it goes in a variable)
+      const options = { ...init, parseAs: "text" as const };
+      const { data } = await client.GET(path, options);
+      expectTypeOf(data).toEqualTypeOf<string | undefined>();
+      return client.GET(path, { ...init });
+    }
+    await download("/items/{id}", { params: { path: { id: 1 } } });
+  });
+
   test("required options are still required", async () => {
     // @ts-expect-error params are required
     await client.GET("/items/{id}");
@@ -156,8 +169,15 @@ describe("unknown keys", () => {
     expectTypeOf((await client.GET("/items/{id}", { ...declared })).data).toEqualTypeOf<Item>();
     const maybeInit: MaybeOptionalInit<paths["/items/{id}"], "get"> = { params };
     expectTypeOf((await client.GET("/items/{id}", maybeInit)).data).toEqualTypeOf<Item>();
+
+    // (any value: data may be any kind of body)
     const anyParseAs = await client.GET("/items/{id}", { params, parseAs: "text" as ParseAs });
-    expectTypeOf(anyParseAs.data).toEqualTypeOf<Item>();
+    type AnyBody = string | ArrayBuffer | Blob | ReadableStream<Uint8Array<ArrayBuffer>> | null;
+    expectTypeOf(anyParseAs.data).toEqualTypeOf<AnyBody | Item>();
+
+    // (type arguments given by hand can’t infer parseAs)
+    const explicit = await client.GET<"/items/{id}">("/items/{id}", { params, parseAs: "text" });
+    expectTypeOf(explicit.data).toEqualTypeOf<Item>();
 
     // (if it might be undefined, the response might be parsed as JSON)
     const raw = Math.random() > 2;
