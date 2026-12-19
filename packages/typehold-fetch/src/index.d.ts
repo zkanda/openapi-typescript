@@ -141,6 +141,7 @@ export type RequestOwnOptions<T, As = ParseAs> = {
   pathSerializer?: PathSerializer;
   parseAs?: As;
   fetch?: ClientOptions["fetch"];
+  Request?: ClientOptions["Request"];
   headers?: HeadersOptions;
   middleware?: Middleware[];
 };
@@ -231,18 +232,15 @@ type OptionalLooksRequired = undefined extends string
     ? false
     : true;
 
-// The options a call accepts: `FetchOptions`, with two differences.
-// - `parseAs` is inferred. It’s the only option that is: everything else is checked against the schema’s
-//   types, so TypeScript reports unknown keys in `params` and `body`.
-// - Fetch options this library doesn’t know (e.g. Next.js’ `next`) are accepted.
+// The options a call accepts: `FetchOptions`, with `parseAs` inferred. It’s the only option that is:
+// everything else is checked against known types, so TypeScript reports every unknown key.
+// A fetch option from somewhere else is known once it’s declared on the global `RequestInit` interface
+// (Next.js does that for `next`).
 type CallOptions<T, As> = ParamsOption<T> &
   RequestBodyOption<T> &
   // (an optional property alone would drop `undefined` from the inferred `As`; the required one keeps it)
-  (CallOwnOptions<T, As> | CallOwnOptionsWithParseAs<T, As>);
-interface CallOwnOptions<T, As> extends FetchOwnOptions<T, As> {
-  [key: string]: unknown;
-}
-interface CallOwnOptionsWithParseAs<T, As> extends CallOwnOptions<T, As> {
+  (FetchOwnOptions<T, As> | FetchOwnOptionsWithParseAs<T, As>);
+interface FetchOwnOptionsWithParseAs<T, As> extends FetchOwnOptions<T, As> {
   parseAs: As;
 }
 

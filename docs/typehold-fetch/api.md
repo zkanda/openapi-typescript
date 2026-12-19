@@ -42,6 +42,19 @@ client.GET("/my-url", options);
 A `parseAs` of any value gives every body type when it is required, and the JSON type when it is optional (as in a `FetchOptions` variable).
 Without `strictNullChecks`, or with `exactOptionalPropertyTypes`, TypeScript can’t tell those two apart, so both give the JSON type.
 
+Any other key is a type error, which catches misspelled options.
+To pass a fetch option that isn’t part of the standard, declare it on the global `RequestInit` interface. Next.js already does this for `next`.
+
+```ts
+declare global {
+  interface RequestInit {
+    dispatcher?: Dispatcher;
+  }
+}
+```
+
+The same goes for a custom property you attach to the request for your middleware to read.
+
 ## wrapAsPathBasedClient
 
 **wrapAsPathBasedClient** wraps the result of `createClient()` to return a [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)-based client that allows path-indexed calls:
