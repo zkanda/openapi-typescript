@@ -247,12 +247,7 @@ describe("composition", () => {
             resolve($ref) {
               switch ($ref) {
                 case "#/components/schemas/parent": {
-                  return {
-                    propertyName: "operation",
-                    mapping: {
-                      test: DEFAULT_OPTIONS.path,
-                    },
-                  };
+                  return { type: "object", properties: { operation: { type: "string" } } } as any;
                 }
                 default: {
                   return undefined as any;
@@ -430,12 +425,7 @@ describe("composition", () => {
             resolve($ref) {
               switch ($ref) {
                 case "#/components/schemas/parent": {
-                  return {
-                    propertyName: "@type",
-                    mapping: {
-                      test: DEFAULT_OPTIONS.path,
-                    },
-                  };
+                  return { type: "object", properties: { "@type": { type: "string" } } } as any;
                 }
                 default: {
                   return undefined as any;
@@ -479,7 +469,7 @@ describe("composition", () => {
             resolve($ref) {
               switch ($ref) {
                 case "#/components/schemas/Pet": {
-                  return { propertyName: "_petType" };
+                  return { type: "object", properties: { _petType: { type: "string" } } } as any;
                 }
                 default: {
                   return undefined as any;

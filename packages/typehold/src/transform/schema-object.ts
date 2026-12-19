@@ -19,8 +19,8 @@ import {
   tsWithRequired,
   UNKNOWN,
 } from "../lib/ts.js";
-import { createDiscriminatorProperty, createRef, getEntries, parseRef } from "../lib/utils.js";
-import type { ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
+import { createDiscriminatorProperty, createRef, getEntries, isInUnion, parseRef } from "../lib/utils.js";
+import type { DiscriminatorObject, ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
 
 /** Top-level types that $refs can point into (see transform/index.ts) */
 const GENERATED_ROOTS = new Set(["paths", "webhooks", "components", "$defs"]);
@@ -43,18 +43,17 @@ function inlineRef($ref: string, options: TransformNodeOptions): TypeNode {
 }
 
 /**
- * Is this an object schema that says nothing about its properties, other than (maybe) which are `required`?
- * It generates `Record<string, never>`, which is fine alone but forbids every property when intersected.
+ * Is this a schema that says nothing about its properties, other than (maybe) which are `required`?
+ * An object generates `Record<string, never>`, which is fine alone but forbids every property when intersected.
  */
 function isBareObject(schemaObject: SchemaObject | ReferenceObject | undefined, options: TransformNodeOptions) {
-  if (!schemaObject || "$ref" in schemaObject || schemaObject.type !== "object") {
+  if (!schemaObject || "$ref" in schemaObject || (schemaObject.type && schemaObject.type !== "object")) {
     return false;
   }
-  const { additionalProperties, allOf, anyOf, oneOf, enum: enumValues, discriminator } = schemaObject;
+  const { additionalProperties, allOf, anyOf, oneOf, enum: enumValues } = schemaObject;
   const { properties, patternProperties, $defs } = schemaObject as Record<string, any>;
   return (
     !additionalProperties &&
-    !discriminator &&
     !enumValues &&
     (schemaObject.const === undefined || schemaObject.const === null) &&
     ![allOf, anyOf, oneOf].some((items) => items?.length) &&
@@ -142,12 +141,25 @@ export default function transformSchemaObject(
     );
   }
 
+  /** Does this schema have its own value for the discriminator property it inherits? */
+  function replacesProperty(name: string): boolean {
+    const { objects, refsHandled } = options.ctx.discriminators;
+    const path = options.path ?? "";
+    if (!refsHandled.includes(path)) {
+      // see transformSchemaObjectCore()
+      return !(schemaObject as SchemaObject).discriminator && objects[path]?.propertyName === name;
+    }
+    return !!(schemaObject as SchemaObject).allOf?.some((item) => "properties" in item && !!item.properties?.[name]);
+  }
+
   /** Collect allOf with Omit<> for discriminators */
   function collectAllOfCompositions(items: (SchemaObject | ReferenceObject)[], required?: string[]): TypeNode[] {
     const output: TypeNode[] = [];
     for (const item of items) {
-      const discriminator =
+      const discriminator: DiscriminatorObject | undefined =
         ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
+      // only omit the discriminator property if this schema replaces it with its own
+      const isReplaced = !!discriminator && replacesProperty(discriminator.propertyName);
       let itemType: TypeNode;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
@@ -157,17 +169,16 @@ export default function transformSchemaObject(
         const resolved = options.ctx.resolve<SchemaObject>(item.$ref);
 
         // make keys required, if necessary
-        if (
-          resolved &&
-          typeof resolved === "object" &&
-          "properties" in resolved &&
-          // we have already handled this item (discriminator property was already added as required)
-          !options.ctx.discriminators.refsHandled.includes(item.$ref)
-        ) {
+        if (resolved && typeof resolved === "object" && "properties" in resolved) {
+          const isHandled = options.ctx.discriminators.refsHandled.includes(item.$ref);
           // add WithRequired<X, Y> if necessary
           const validRequired = (required ?? []).filter(
-            // (the discriminator property is omitted below)
-            (key) => !!resolved.properties?.[key] && key !== discriminator?.propertyName,
+            (key) =>
+              !!resolved.properties?.[key] &&
+              // the discriminator property is omitted below
+              !(isReplaced && key === discriminator?.propertyName) &&
+              // or we have already added it as required
+              !(isHandled && resolved.required?.includes(key)),
           );
           if (validRequired.length) {
             itemType = tsWithRequired(itemType, validRequired, options.ctx.injectFooter);
@@ -183,7 +194,7 @@ export default function transformSchemaObject(
         itemType = transformSchemaObject({ ...item, required: itemRequired }, options);
       }
 
-      if (discriminator) {
+      if (isReplaced) {
         output.push(tsOmit(itemType, [discriminator.propertyName]));
       } else {
         output.push(itemType);
@@ -199,9 +210,19 @@ export default function transformSchemaObject(
   let allOfItems = schemaObject.allOf ?? [];
   let required = schemaObject.required;
   const typedItems: typeof allOfItems = [];
-  for (const item of allOfItems) {
-    const resolved =
+  for (let item of allOfItems) {
+    let resolved =
       item && typeof item === "object" && "$ref" in item ? options.ctx.resolve<SchemaObject>(item.$ref) : item;
+    // extending a union this schema is part of would be circular, so take only what’s next to the oneOf/anyOf
+    if (
+      resolved &&
+      "$ref" in item &&
+      (resolved.oneOf?.length || resolved.anyOf?.length) &&
+      isInUnion(resolved, options.path ?? "", (ref) => options.ctx.resolve<SchemaObject>(ref))
+    ) {
+      resolved = { ...resolved, oneOf: undefined, anyOf: undefined } as SchemaObject;
+      item = resolved;
+    }
     if (!isBareObject(resolved, options)) {
       typedItems.push(item);
     } else if (Array.isArray(resolved?.required)) {

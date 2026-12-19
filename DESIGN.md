@@ -38,6 +38,16 @@ Declarations (`interface`, `alias`, `raw`) wrap these at the top level. A `Membe
 
 Formatting is frozen at what TypeScript 5.9’s printer produced: 4-space indent, multi-line object types and tuples, parentheses inside arrays/unions/intersections, and `escapeNonAsciiString()` escaping. The example snapshots in `packages/typehold/examples/` (GitHub, Stripe, DigitalOcean, Octokit) enforce it, not TypeScript, so later TypeScript formatting changes are not followed. `vp run update:examples` regenerates them; any diff there is a formatting change.
 
+### Discriminators
+
+`scanDiscriminators()` runs before the transforms. It writes each discriminator value into the schema it stands for, so TypeScript can narrow the union. The value is, in order:
+
+1. the keys that point to the schema in any `mapping`
+2. the `enum` or `const` the schema declares, if its name isn’t one of those
+3. the schema’s name, as the OpenAPI spec says
+
+Only named schemas (`#/components/schemas/*`) get a value. Extending a union with `allOf` doesn’t replace its members’ values. A member that extends its own union gets a copy of what’s next to the `oneOf`, because a reference would be circular.
+
 ### Validity check
 
 Nothing in the AST stops invalid TypeScript (names and literals are printed verbatim), so every test also type-checks its output. `test/typecheck-output.ts` records each `astToString()` call during a test file, wraps fragments as `type T = …;`, and runs `tsc` over them; names the full document would declare (`components`, `paths`, …) are stubbed. A failure lists the `tsc` errors and the offending source.
