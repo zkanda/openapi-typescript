@@ -1,5 +1,11 @@
 # typehold-helpers
 
+## 0.3.0
+
+### Minor Changes
+
+- f36febd: Rename to Typehold: `@zkanda/openapi-typescript` → `typehold`, `@zkanda/openapi-fetch` → `typehold-fetch`, `@zkanda/openapi-typescript-helpers` → `typehold-helpers`. Update installs and imports. The CLI command is now `typehold`; `openapi-typescript` still works as an alias. Comments in generated files now say `typehold`, so regenerate once if you use `--check`. Debug output is enabled with `DEBUG=typehold:*`.
+
 ## 0.2.1
 
 ### Patch Changes

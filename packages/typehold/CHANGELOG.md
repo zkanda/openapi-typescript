@@ -1,5 +1,15 @@
 # typehold
 
+## 9.0.0
+
+### Major Changes
+
+- f36febd: Rename to Typehold: `@zkanda/openapi-typescript` → `typehold`, `@zkanda/openapi-fetch` → `typehold-fetch`, `@zkanda/openapi-typescript-helpers` → `typehold-helpers`. Update installs and imports. The CLI command is now `typehold`; `openapi-typescript` still works as an alias. Comments in generated files now say `typehold`, so regenerate once if you use `--check`. Debug output is enabled with `DEBUG=typehold:*`.
+
+### Patch Changes
+
+- fc84177: Inline schemas referenced by a `$ref` outside `paths`, `webhooks`, `components`, and `$defs` (e.g. `#/x-shared/Tag`). These were printed as `x-shared["Tag"]`, which is not valid TypeScript. A circular one becomes `unknown`.
+
 ## 8.0.1
 
 ### Patch Changes

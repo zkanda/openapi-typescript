@@ -1,7 +1,7 @@
 {
   "name": "typehold",
   "description": "Convert OpenAPI 3.0 & 3.1 schemas to TypeScript",
-  "version": "8.0.1",
+  "version": "9.0.0",
   "author": "zkanda (https://github.com/zkanda)",
   "contributors": [
     "Drew Powers (https://github.com/drwpow)"
