@@ -197,34 +197,37 @@ export type MaybeOptionalInit<Params, Location extends keyof Params> =
 
 // The final init param to accept.
 // - Determines if the param is optional or not.
-// - Performs arbitrary [key: string] addition.
-// Note: the addition MUST happen after all the inference happens (otherwise TS can’t infer if init is required or not).
-type InitParam<Init> =
-  RequiredKeysOf<Init> extends never ? [(Init & { [key: string]: unknown })?] : [Init & { [key: string]: unknown }];
+// - Infers only `parseAs` from the argument. Everything else is checked against the schema’s own types,
+//   so TypeScript reports unknown keys in `params` and `body`.
+// - Performs arbitrary [key: string] addition, for fetch options this library doesn’t know (e.g. Next.js’ `next`).
+type InitParam<Init, As extends ParseAs> =
+  RequiredKeysOf<Init> extends never
+    ? [(Init & { parseAs?: As } & { [key: string]: unknown })?]
+    : [Init & { parseAs?: As } & { [key: string]: unknown }];
 
 export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
   Method extends HttpMethod,
   Media extends MediaType,
-> = <Path extends PathsWithMethod<Paths, Method>, Init extends MaybeOptionalInit<Paths[Path], Method>>(
+> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs = "json">(
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<MaybeOptionalInit<Paths[Path], Method>, As>
+) => Promise<FetchResponse<Paths[Path][Method], { parseAs: As }, Media>>;
 
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod,
   Path extends PathsWithMethod<Paths, Method>,
-  Init extends MaybeOptionalInit<Paths[Path], Method>,
+  As extends ParseAs = "json",
 >(
   method: Method,
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<MaybeOptionalInit<Paths[Path], Method>, As>
+) => Promise<FetchResponse<Paths[Path][Method], { parseAs: As }, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <Init extends MaybeOptionalInit<PathInfo, Method>>(
-    ...init: InitParam<Init>
-  ) => Promise<FetchResponse<PathInfo[Method], Init, Media>>;
+  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs = "json">(
+    ...init: InitParam<MaybeOptionalInit<PathInfo, Method>, As>
+  ) => Promise<FetchResponse<PathInfo[Method], { parseAs: As }, Media>>;
 };
 
 export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
