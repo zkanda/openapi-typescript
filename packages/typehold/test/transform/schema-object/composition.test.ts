@@ -8,6 +8,15 @@ const DEFAULT_OPTIONS = {
   ctx: { ...DEFAULT_CTX },
 };
 
+const ALL_OF_SCHEMAS: Record<string, any> = {
+  "#/components/schemas/Info": { type: "object", properties: { name: { type: "string" } } },
+  "#/components/schemas/InfoRequired": { type: "object", required: ["name"] },
+};
+const ALL_OF_OPTIONS = {
+  ...DEFAULT_OPTIONS,
+  ctx: { ...DEFAULT_CTX, resolve: ($ref: string) => ALL_OF_SCHEMAS[$ref] },
+};
+
 describe("composition", () => {
   const tests: TestCase[] = [
     [
@@ -610,6 +619,60 @@ describe("composition", () => {
     green: number;
 }`,
         // options: DEFAULT_OPTIONS
+      },
+    ],
+    [
+      "allOf > required-only item applies to its siblings",
+      {
+        given: {
+          allOf: [
+            { $ref: "#/components/schemas/Info" },
+            { type: "object", properties: { age: { type: "number" } } },
+            { type: "object", required: ["name", "age"] },
+          ],
+        },
+        want: `WithRequired<components["schemas"]["Info"], "name"> & {
+    age: number;
+}`,
+        options: ALL_OF_OPTIONS,
+      },
+    ],
+    [
+      "allOf > $ref to required-only object",
+      {
+        given: { allOf: [{ $ref: "#/components/schemas/Info" }, { $ref: "#/components/schemas/InfoRequired" }] },
+        want: 'WithRequired<components["schemas"]["Info"], "name">',
+        options: ALL_OF_OPTIONS,
+      },
+    ],
+    [
+      "allOf > required-only item applies to parent properties",
+      {
+        given: {
+          type: "object",
+          properties: { name: { type: "string" } },
+          allOf: [{ type: "object", required: ["name"] }],
+        },
+        want: `{
+    name: string;
+}`,
+        options: ALL_OF_OPTIONS,
+      },
+    ],
+    [
+      "allOf > empty object is ignored",
+      {
+        given: { allOf: [{ $ref: "#/components/schemas/Info" }, { type: "object", properties: {} }] },
+        want: 'components["schemas"]["Info"]',
+        options: ALL_OF_OPTIONS,
+      },
+    ],
+    [
+      "allOf > only an empty object",
+      {
+        given: { allOf: [{ type: "object" }] },
+        want: "Record<string, never>",
+        options: ALL_OF_OPTIONS,
       },
     ],
   ];

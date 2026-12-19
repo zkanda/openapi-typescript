@@ -43,6 +43,27 @@ function inlineRef($ref: string, options: TransformNodeOptions): TypeNode {
 }
 
 /**
+ * Is this an object schema that says nothing about its properties, other than (maybe) which are `required`?
+ * It generates `Record<string, never>`, which is fine alone but forbids every property when intersected.
+ */
+function isBareObject(schemaObject: SchemaObject | ReferenceObject | undefined, options: TransformNodeOptions) {
+  if (!schemaObject || "$ref" in schemaObject || schemaObject.type !== "object") {
+    return false;
+  }
+  const { additionalProperties, allOf, anyOf, oneOf, enum: enumValues, discriminator } = schemaObject;
+  const { properties, patternProperties, $defs } = schemaObject as Record<string, any>;
+  return (
+    !additionalProperties &&
+    !discriminator &&
+    !enumValues &&
+    (schemaObject.const === undefined || schemaObject.const === null) &&
+    ![allOf, anyOf, oneOf].some((items) => items?.length) &&
+    ![properties, patternProperties, $defs].some((obj) => obj && Object.keys(obj).length) &&
+    options.ctx.transform?.(schemaObject, options) === undefined
+  );
+}
+
+/**
  * Transform SchemaObject nodes (4.8.24)
  * @see https://spec.openapis.org/oas/v3.1.0#schema-object
  */
@@ -125,6 +146,8 @@ export default function transformSchemaObject(
   function collectAllOfCompositions(items: (SchemaObject | ReferenceObject)[], required?: string[]): TypeNode[] {
     const output: TypeNode[] = [];
     for (const item of items) {
+      const discriminator =
+        ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
       let itemType: TypeNode;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
@@ -142,7 +165,10 @@ export default function transformSchemaObject(
           !options.ctx.discriminators.refsHandled.includes(item.$ref)
         ) {
           // add WithRequired<X, Y> if necessary
-          const validRequired = (required ?? []).filter((key) => !!resolved.properties?.[key]);
+          const validRequired = (required ?? []).filter(
+            // (the discriminator property is omitted below)
+            (key) => !!resolved.properties?.[key] && key !== discriminator?.propertyName,
+          );
           if (validRequired.length) {
             itemType = tsWithRequired(itemType, validRequired, options.ctx.injectFooter);
           }
@@ -157,8 +183,6 @@ export default function transformSchemaObject(
         itemType = transformSchemaObject({ ...item, required: itemRequired }, options);
       }
 
-      const discriminator =
-        ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
       if (discriminator) {
         output.push(tsOmit(itemType, [discriminator.propertyName]));
       } else {
@@ -171,9 +195,30 @@ export default function transformSchemaObject(
   // compile final type
   let finalType: TypeNode | undefined;
 
+  // allOf items that only list `required` apply it to their siblings, and add no type of their own
+  let allOfItems = schemaObject.allOf ?? [];
+  let required = schemaObject.required;
+  const typedItems: typeof allOfItems = [];
+  for (const item of allOfItems) {
+    const resolved =
+      item && typeof item === "object" && "$ref" in item ? options.ctx.resolve<SchemaObject>(item.$ref) : item;
+    if (!isBareObject(resolved, options)) {
+      typedItems.push(item);
+    } else if (Array.isArray(resolved?.required)) {
+      required = [...(required ?? []), ...resolved.required];
+    }
+  }
+
   // core + allOf: intersect
-  const coreObjectType = transformSchemaObjectCore(schemaObject, options);
-  const allOfType = collectAllOfCompositions(schemaObject.allOf ?? [], schemaObject.required);
+  const coreObjectType = transformSchemaObjectCore(
+    required === schemaObject.required ? schemaObject : { ...schemaObject, required },
+    options,
+  );
+  // (unless there’s nothing else to intersect with)
+  if (typedItems.length || coreObjectType || schemaObject.anyOf?.length || schemaObject.oneOf?.length) {
+    allOfItems = typedItems;
+  }
+  const allOfType = collectAllOfCompositions(allOfItems, required);
   if (coreObjectType || allOfType.length) {
     const allOf: TypeNode | undefined = allOfType.length ? tsIntersection(allOfType) : undefined;
     finalType = tsIntersection([...(coreObjectType ? [coreObjectType] : []), ...(allOf ? [allOf] : [])]);

@@ -44,4 +44,9 @@ describe("createRef", () => {
       "#/paths/~1foo~1{bar}/parameters/query/page",
     );
   });
+
+  test("handles a % that isn’t percent-encoding", () => {
+    expect(createRef(["#/components/schemas/Discount", "25%"])).toBe("#/components/schemas/Discount/25%");
+    expect(createRef(["#/components/schemas/Discount/25%", "name"])).toBe("#/components/schemas/Discount/25%/name");
+  });
 });

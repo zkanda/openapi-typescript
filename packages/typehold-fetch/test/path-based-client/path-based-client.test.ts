@@ -22,6 +22,17 @@ describe("createPathBasedClient", () => {
       expectTypeOf(client).toEqualTypeOf<PathBasedClient<paths>>();
     });
 
+    test.each(["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH"])("forwards %s", async (method) => {
+      let request: Request | undefined;
+      const client: any = createObservedPathBasedClient<any>({}, async (req) => {
+        request = req;
+        return Response.json({});
+      });
+      await client["/items/{id}"][method]({ params: { path: { id: 1 } } });
+      expect(request?.method).toBe(method);
+      expect(request?.url).toBe("https://fake-api.example/items/1");
+    });
+
     test("GET (no params)", async () => {
       let method = "";
       const client = createObservedPathBasedClient<paths>({}, async (req) => {

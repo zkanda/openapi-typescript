@@ -111,6 +111,46 @@ describe("request", () => {
       return { bodyUsed: actualRequest.bodyUsed, bodyText };
     }
 
+    describe("raw bodies", () => {
+      async function send(body: unknown, headers?: Record<string, string>) {
+        let sent: { contentType: string | null; text: string } | undefined;
+        const client = createObservedClient<any>({}, async (req) => {
+          sent = { contentType: req.headers.get("Content-Type"), text: await req.text() };
+          return Response.json({});
+        });
+        await client.POST("/upload", { body, headers } as any);
+        return sent;
+      }
+
+      test("text/plain string is sent unchanged", async () => {
+        expect(await send("hello", { "Content-Type": "text/plain;charset=utf-8" })).toEqual({
+          contentType: "text/plain;charset=utf-8",
+          text: "hello",
+        });
+      });
+
+      test("string is sent as JSON by default", async () => {
+        expect(await send("hello")).toEqual({ contentType: "application/json", text: '"hello"' });
+        const type = "application/vnd.api+json";
+        expect(await send("hello", { "Content-Type": type })).toEqual({ contentType: type, text: '"hello"' });
+      });
+
+      test("Blob keeps its contents and type", async () => {
+        expect(await send(new Blob(["hi"], { type: "image/png" }))).toEqual({ contentType: "image/png", text: "hi" });
+        expect(await send(new Blob(["hi"]), { "Content-Type": "image/gif" })).toEqual({
+          contentType: "image/gif",
+          text: "hi",
+        });
+      });
+
+      test("ArrayBuffer, typed array, and URLSearchParams", async () => {
+        const bytes = new TextEncoder().encode("hi");
+        expect(await send(bytes)).toEqual({ contentType: null, text: "hi" });
+        expect(await send(bytes.buffer)).toEqual({ contentType: null, text: "hi" });
+        expect((await send(new URLSearchParams({ a: "1" })))?.text).toBe("a=1");
+      });
+    });
+
     test.each(ALL_METHODS)("missing body (with body serializer) - %s", async (method) => {
       const bodySerializer = vi.fn((body) => `Serialized: ${JSON.stringify(body)}`);
       const { bodyUsed, bodyText } = await fireRequestAndGetBodyInformation({

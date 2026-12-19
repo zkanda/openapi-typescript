@@ -8,6 +8,7 @@ const root = new URL("../", import.meta.url);
 const cwd = os.platform() === "win32" ? fileURLToPath(root) : root; // execa bug: fileURLToPath required on Windows
 const cmd = "./bin/cli.js";
 const TIMEOUT = 90_000;
+const SMALL_SCHEMA = "./test/fixtures/defaults.yaml";
 
 describe("CLI", () => {
   const tests: TestCase<any, any>[] = [
@@ -100,5 +101,24 @@ describe("CLI", () => {
       },
       TIMEOUT,
     );
+
+    test.each(["--additional-properties", "--default-non-nullable=false", "--default-non-nullable false"])(
+      "%s before the schema",
+      async (flag) => {
+        const before = await execa(cmd, [...flag.split(" "), SMALL_SCHEMA], { cwd, timeout: TIMEOUT });
+        const after = await execa(cmd, [SMALL_SCHEMA, ...flag.split(" ")], { cwd, timeout: TIMEOUT });
+        const none = await execa(cmd, [SMALL_SCHEMA], { cwd, timeout: TIMEOUT });
+        expect(before.stdout).toBe(after.stdout);
+        expect(before.stdout).not.toBe(none.stdout);
+      },
+      TIMEOUT,
+    );
+
+    test("unknown flag", async () => {
+      const result = await execa(cmd, ["--array-length", SMALL_SCHEMA], { cwd, reject: false, timeout: TIMEOUT });
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("Unknown flag --array-length");
+      expect(result.stdout).toBe("");
+    });
   });
 });

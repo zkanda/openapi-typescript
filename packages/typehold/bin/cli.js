@@ -28,14 +28,17 @@ const timeStart = performance.now();
 
 const [, , ...args] = process.argv;
 
+// note: these must be kebab-case. yargs-parser adds the camelCase names itself, but not the other way around,
+// and a flag it doesn’t know is boolean takes the next argument (the schema) as its value.
 const BOOLEAN_FLAGS = [
-  "additionalProperties",
+  "additional-properties",
   "check",
-  "defaultNonNullable",
-  "emptyObjectsUnknown",
-  "excludeDeprecated",
+  "default-non-nullable",
+  "empty-objects-unknown",
+  "exclude-deprecated",
   "help",
-  "propertiesRequiredByDefault",
+  "properties-required-by-default",
+  "version",
 ];
 
 const flags = parser(args, {
@@ -43,6 +46,9 @@ const flags = parser(args, {
   string: ["output"],
   alias: {
     output: ["o"],
+  },
+  configuration: {
+    "unknown-options-as-args": true,
   },
 });
 
@@ -69,6 +75,12 @@ async function main() {
   if (!toStdout) {
     // oxlint-disable-next-line no-console -- this is a CLI
     console.info(`✨ ${c.bold(`typehold ${packageJSON.version}`)}`);
+  }
+
+  const unknownFlag = flags._.find((arg) => typeof arg === "string" && /^-./.test(arg));
+  if (unknownFlag) {
+    error(`Unknown flag ${unknownFlag}. Run typehold --help to see all flags.`);
+    process.exit(1);
   }
 
   const input = flags._[0];
