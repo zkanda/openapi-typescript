@@ -70,7 +70,7 @@ from the `@zkanda/*` packages.
 - Changelogs: [typehold](./packages/typehold/CHANGELOG.md),
   [typehold-fetch](./packages/typehold-fetch/CHANGELOG.md).
 
-Found a bug? [Pull requests](https://github.com/zkanda/typehold/pulls) are welcome.
+Found a bug, or missing something? [Open an issue](https://github.com/zkanda/typehold/issues/new/choose). Pull requests are welcome too.
 
 ## Development
 
