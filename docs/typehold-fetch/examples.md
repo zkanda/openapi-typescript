@@ -1,7 +1,3 @@
----
-title: typehold-fetch Examples
----
-
 # Examples
 
 Example code of using typehold-fetch with other frameworks and libraries.
@@ -18,7 +14,7 @@ See [swr-openapi](https://github.com/htunnicliff/swr-openapi)
 
 ## Svelte / SvelteKit
 
-[SvelteKit](https://svelte.dev/docs/kit)’s automatic type inference can easily pick up typehold-fetch’s types in both clientside fetching and [Page Data](https://svelte.dev/docs/kit/load#Page-data) fetching. And it doesn’t need any additional libraries to work. SvelteKit also advises to use their [custom fetch](https://svelte.dev/docs/kit/load#Making-fetch-requests) in load functions. This can be achieved with [fetch options](/typehold-fetch/api#fetch-options).
+[SvelteKit](https://svelte.dev/docs/kit)’s automatic type inference can easily pick up typehold-fetch’s types in both clientside fetching and [Page Data](https://svelte.dev/docs/kit/load#Page-data) fetching. And it doesn’t need any additional libraries to work. SvelteKit also advises to use their [custom fetch](https://svelte.dev/docs/kit/load#Making-fetch-requests) in load functions. This can be achieved with [fetch options](./api.md#fetch-options).
 
 _Note: if you’re using Svelte without SvelteKit, the root example in `src/routes/+page.svelte` doesn’t use any SvelteKit features and is generally-applicable to any setup._
 

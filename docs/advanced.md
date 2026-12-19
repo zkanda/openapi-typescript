@@ -1,8 +1,3 @@
----
-title: Advanced
-description: Advanced usage as well as tips, tricks, and best practices
----
-
 # Advanced usage
 
 Advanced usage and various topics. Interpret this as loose recommendations for _most_ people, and feel free to disregard if it doesn’t work for your setup!
@@ -210,9 +205,9 @@ OpenAPI’s composition tools (`oneOf`/`anyOf`/`allOf`) are powerful tools for r
 
 #### ❌ Bad
 
-::: code-group
+`my-openapi-3-schema.yaml`
 
-```yaml [my-openapi-3-schema.yaml]
+```yaml
 Pet:
   type: object
   properties:
@@ -234,13 +229,11 @@ Pet:
     - $ref: "#/components/schemas/Turtle"
 ```
 
-:::
-
 This generates the following type which mixes both TypeScript unions and intersections. While this is valid TypeScript, it’s complex, and inference may not work as you intended. But the biggest offense is TypeScript can’t discriminate via the `type` property:
 
-::: code-group
+`my-openapi-3-schema.d.ts`
 
-```ts [my-openapi-3-schema.d.ts]
+```ts
   Pet: ({
     /** @enum {string} */
     type?: "cat" | "dog" | "rabbit" | "snake" | "turtle";
@@ -248,13 +241,11 @@ This generates the following type which mixes both TypeScript unions and interse
   }) & (components["schemas"]["Cat"] | components["schemas"]["Dog"] | components["schemas"]["Rabbit"] | components["schemas"]["Snake"] | components["schemas"]["Turtle"]);
 ```
 
-:::
-
 #### ✅ Better
 
-::: code-group
+`my-openapi-3-schema.yaml`
 
-```yaml [my-openapi-3-schema.yaml]
+```yaml
 Pet:
   oneOf:
     - $ref: "#/components/schemas/Cat"
@@ -276,18 +267,14 @@ Cat:
       - cat
 ```
 
-:::
-
 The resulting generated types are not only simpler; TypeScript can now discriminate using `type` (notice `Cat` has `type` with a single enum value of `"cat"`).
 
-::: code-group
+`my-openapi-3-schema.d.ts`
 
-```ts [my-openapi-3-schema.d.ts]
+```ts
 Pet: components["schemas"]["Cat"] | components["schemas"]["Dog"] | components["schemas"]["Rabbit"] | components["schemas"]["Snake"] | components["schemas"]["Turtle"];
 Cat: { type?: "cat"; } & components["schemas"]["PetCommonProperties"];
 ```
-
-:::
 
 _Note: you optionally could provide `discriminator.propertyName: "type"` on `Pet` ([docs](https://spec.openapis.org/oas/v3.1.0#discriminator-object)) to automatically generate the `type` key, but is less explicit._
 
@@ -297,9 +284,9 @@ While the schema permits you to use composition in any way you like, it’s good
 
 [JSONSchema $defs](https://json-schema.org/understanding-json-schema/structuring.html#defs) can be used to provide sub-schema definitions anywhere. However, these won’t always convert cleanly to TypeScript. For example, this works:
 
-::: code-group
+`my-openapi-3-schema.yaml`
 
-```yaml [my-openapi-3-schema.yaml]
+```yaml
 components:
   schemas:
     DefType:
@@ -314,13 +301,11 @@ components:
           $ref: "#/components/schemas/DefType/$defs/myDefType"
 ```
 
-:::
-
 This will transform into the following TypeScript:
 
-::: code-group
+`my-openapi-3-schema.d.ts`
 
-```ts [my-openapi-3-schema.d.ts]
+```ts
 export interface components {
   schemas: {
     DefType: {
@@ -335,13 +320,11 @@ export interface components {
 }
 ```
 
-:::
-
 However, this won’t:
 
-::: code-group
+`my-openapi-3-schema.yaml`
 
-```yaml [my-openapi-3-schema.yaml]
+```yaml
 components:
   schemas:
     DefType:
@@ -355,13 +338,11 @@ components:
           $ref: "#/components/schemas/DefType/$defs/myDefType"
 ```
 
-:::
-
 Because it will transform into:
 
-::: code-group
+`my-openapi-3-schema.d.ts`
 
-```ts [my-openapi-3-schema.d.ts]
+```ts
 export interface components {
   schemas: {
     DefType: string;
@@ -372,12 +353,7 @@ export interface components {
 }
 ```
 
-:::
-
 So be wary about where you define `$defs` as they may go missing in your final generated types.
 
-::: tip
-
-When in doubt, you can always define `$defs` at the root schema level.
-
-:::
+> [!TIP]
+> When in doubt, you can always define `$defs` at the root schema level.

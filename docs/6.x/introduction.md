@@ -1,8 +1,3 @@
----
-title: openapi-typescript
-description: Quickstart
----
-
 # openapi-typescript 6.x
 
 openapi-typescript turns [OpenAPI 3.0 & 3.1](https://spec.openapis.org/oas/latest.html) schemas into TypeScript quickly using Node.js. No Java/node-gyp/running OpenAPI servers necessary.
@@ -30,11 +25,10 @@ This library requires the latest version of [Node.js](https://nodejs.org/en) ins
 npm i -D openapi-typescript
 ```
 
-::: tip Highly recommended
-
-Enable [noUncheckedIndexedAccess](https://www.typescriptlang.org/tsconfig#noUncheckedIndexedAccess) in your `tsconfig.json` ([docs](/advanced#enable-nouncheckedindexaccess-in-your-tsconfigjson))
-
-:::
+> [!TIP]
+> **Highly recommended**
+>
+> Enable [noUncheckedIndexedAccess](https://www.typescriptlang.org/tsconfig#noUncheckedIndexedAccess) in your `tsconfig.json` ([docs](./advanced.md#enable-nouncheckedindexedaccess))
 
 ## Basic usage
 
@@ -50,11 +44,8 @@ npx openapi-typescript https://myapi.dev/api/v1/openapi.yaml -o ./path/to/my/sch
 # 🚀 https://myapi.dev/api/v1/openapi.yaml -> ./path/to/my/schema.d.ts [250ms]
 ```
 
-::: warning
-
-Be sure to [validate your schemas](https://redocly.com/docs/cli/commands/lint/)! openapi-typescript will err on invalid schemas.
-
-:::
+> [!WARNING]
+> Be sure to [validate your schemas](https://redocly.com/docs/cli/commands/lint/)! openapi-typescript will err on invalid schemas.
 
 Then, import schemas from the generated file like so:
 
@@ -76,7 +67,7 @@ type ErrorResponse =
 
 From here, you can use these types for any of the following (but not limited to):
 
-- Using an OpenAPI-supported fetch client (like [openapi-fetch](/typehold-fetch/))
+- Using an OpenAPI-supported fetch client (like [openapi-fetch](../typehold-fetch/index.md))
 - Asserting types for other API requestBodies and responses
 - Building core business logic based on API types
 - Validating mock test data is up-to-date with the current schema

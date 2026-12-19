@@ -1,8 +1,3 @@
----
-title: typehold CLI
-description: The quickest, easiest way to generate types.
----
-
 # CLI
 
 The CLI is the most common way to use typehold. The CLI can parse JSON and YAML, and validates that all `$ref`s resolve and that `operationId`s are unique. It can parse local and remote schemas.
@@ -35,9 +30,9 @@ cat schema.yaml | npx typehold -o schema.ts
 
 The CLI accepts a single input (a file path or URL, or stdin). To transform multiple schemas, run the CLI once per schema, for example with one npm script per schema:
 
-::: code-group
+`package.json`
 
-```json [package.json]
+```json
 {
   "scripts": {
     "generate:core": "typehold ./openapi/openapi.yaml -o ./openapi/openapi.ts",
@@ -46,13 +41,8 @@ The CLI accepts a single input (a file path or URL, or stdin). To transform mult
 }
 ```
 
-:::
-
-::: warning
-
-Globbing is not supported. Run typehold once per schema.
-
-:::
+> [!WARNING]
+> Globbing is not supported. Run typehold once per schema.
 
 ## Auth
 

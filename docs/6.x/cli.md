@@ -1,8 +1,3 @@
----
-title: openapi-typescript CLI
-description: The quickest, easiest way to generate types.
----
-
 # CLI
 
 The CLI is the most common way to use openapi-typescript. The CLI can parse JSON and YAML (via [js-yaml](https://www.npmjs.com/package/js-yaml). It can parse local and remote schemas (and even supports basic auth).

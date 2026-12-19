@@ -1,22 +1,20 @@
 # Typehold docs
 
-Docs site powered by [Vitepress](https://vitepress.dev/), an ergonomic docs site template powered by Vite.
+## typehold
 
-## Setup
+- [Introduction](./introduction.md): setup and basic usage
+- [Command line](./cli.md)
+- [Node.js API](./node.md)
+- [Examples](./examples.md)
+- [Advanced](./advanced.md): debugging, and how to write schemas that give good types
+- [Migration guide](./migration-guide.md)
 
-With [Vite+](https://viteplus.dev) installed, run from this folder:
+## typehold-fetch
 
-```
-vp install
-vp run dev
-```
+- [Getting started](./typehold-fetch/index.md)
+- [API](./typehold-fetch/api.md)
+- [Middleware and auth](./typehold-fetch/middleware-auth.md)
+- [Testing](./typehold-fetch/testing.md)
+- [Examples](./typehold-fetch/examples.md)
 
-That will launch the docs site at `http://localhost:5173`.
-
-## Editing
-
-All content lives in `.md` files that feature normal Markdown content [with powerful Vitepress extensions](https://vitepress.dev/guide/markdown).
-
-## Contributing
-
-Docs contributions are welcome! See the [root README](../README.md) for setup.
+[About Typehold](./about.md) · [Docs for openapi-typescript 6.x](./6.x/introduction.md)

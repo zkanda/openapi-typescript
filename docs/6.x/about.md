@@ -1,14 +1,3 @@
----
-title: About
-description: Additional info about this project
----
-
-<script setup>
-  import { VPTeamMembers } from 'vitepress/theme';
-  import Contributors from '../.vitepress/theme/Contributors.vue'
-  import data from '../data/contributors.json';
-</script>
-
 # About openapi-typescript
 
 ## Used by
@@ -64,4 +53,4 @@ This library is currently maintained by these amazing individuals:
 
 And thanks to 100+ amazing contributors, without whom these projects wouldn’t be possible:
 
-<Contributors :contributors="data.contributors" />
+[See all contributors](https://github.com/openapi-ts/openapi-typescript/graphs/contributors).

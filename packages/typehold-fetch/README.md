@@ -86,7 +86,7 @@ And run `npm run test:ts` in your CI to catch type errors.
 
 The best part about using typehold-fetch over oldschool codegen is no documentation needed. typehold-fetch encourages using your existing OpenAPI documentation rather than trying to find what function to import, or what parameters that function wants:
 
-![OpenAPI schema example](../../docs/public/assets/openapi-schema.png)
+![OpenAPI schema example](../../docs/assets/openapi-schema.png)
 
 ```ts
 import createClient from "typehold-fetch";

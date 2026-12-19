@@ -1,13 +1,3 @@
----
-title: About Typehold
-description: Where Typehold comes from, and its goals
----
-
-<script setup>
-  import Contributors from './.vitepress/theme/Contributors.vue'
-  import data from './data/contributors.json';
-</script>
-
 # About Typehold
 
 Typehold continues [openapi-typescript](https://github.com/openapi-ts/openapi-typescript), created by [Drew Powers](https://github.com/drwpow) and no longer maintained. It is an independent project, maintained by [@zkanda](https://github.com/zkanda).
@@ -32,4 +22,4 @@ Typehold continues [openapi-typescript](https://github.com/openapi-ts/openapi-ty
 
 Typehold is built on the work of the 100+ people who contributed to openapi-typescript:
 
-<Contributors :contributors="[...data.maintainers, ...data.contributors]" />
+[See all contributors](https://github.com/openapi-ts/openapi-typescript/graphs/contributors).

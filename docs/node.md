@@ -1,8 +1,3 @@
----
-title: typehold Node.js API
-description: Programmatic usage and unlimited flexibility.
----
-
 # Node.js API
 
 The Node API may be useful if dealing with dynamically-created schemas, or you’re using within context of a larger application. Pass in either a JSON-friendly object to load a schema from memory, or a string to load a schema from a local file or remote URL.
@@ -13,11 +8,10 @@ The Node API may be useful if dealing with dynamically-created schemas, or you�
 npm i --save-dev typehold
 ```
 
-::: tip Recommended
-
-For the best experience, use Node ESM by adding `"type": "module"` to `package.json` ([docs](https://nodejs.org/api/esm.html#enabling))
-
-:::
+> [!TIP]
+> **Recommended**
+>
+> For the best experience, use Node ESM by adding `"type": "module"` to `package.json` ([docs](https://nodejs.org/api/esm.html#enabling))
 
 ## Usage
 
@@ -33,9 +27,9 @@ It also accepts `Readable` streams and `Buffer` types that are resolved and trea
 
 The Node API returns a `Promise` with the generated TypeScript as a `string`. Prepend `COMMENT_HEADER` if you’d like the same header comment the CLI adds:
 
-::: code-group
+`src/my-project.ts`
 
-```ts [src/my-project.ts]
+```ts
 import fs from "node:fs";
 import openapiTS, { COMMENT_HEADER } from "typehold";
 
@@ -45,11 +39,9 @@ const output = await openapiTS(new URL("./my-schema.yaml", import.meta.url));
 fs.writeFileSync("./my-schema.ts", COMMENT_HEADER + output);
 ```
 
-:::
-
 ## Options
 
-The Node API supports all the [CLI flags](/cli#flags) in `camelCase` format, plus the following additional options:
+The Node API supports all the [CLI flags](./cli.md#flags) in `camelCase` format, plus the following additional options:
 
 | Name        |      Type       |     Default     | Description                                                                                  |
 | :---------- | :-------------: | :-------------: | :------------------------------------------------------------------------------------------- |
@@ -85,4 +77,3 @@ Notes:
 - The returned string is printed as-is, so it must be valid TypeScript. Unions are parenthesized where needed (`(Blob | File)[]`).
 - `nullable: true` (OpenAPI 3.0) still adds `| null`. For OpenAPI 3.1, `type: ["string", "null"]` is passed to `transform()` as-is, so include `| null` yourself.
 - Only change types to match what the data actually is at runtime. JSON responses deliver `format: date-time` as a string, so mapping it to `Date` would be wrong unless your client converts it.
-

@@ -1,8 +1,3 @@
----
-title: API
-description: typehold-fetch API
----
-
 # API
 
 ## createClient
@@ -40,7 +35,7 @@ client.GET("/my-url", options);
 | `parseAs`         | `"json"` \| `"text"` \| `"arrayBuffer"` \| `"blob"` \| `"stream"` | (optional) Parse the response using [a built-in instance method](https://developer.mozilla.org/en-US/docs/Web/API/Response#instance_methods) (default: `"json"`). `"stream"` skips parsing altogether and returns the raw stream. |
 | `baseUrl`         | `string`                                                          | Prefix the fetch URL with this option (e.g. `"https://myapi.dev/v1/"`)                                                                                                                                                            |
 | `fetch`           | `fetch`                                                           | Fetch instance used for requests (default: fetch from `createClient`)                                                                                                                                                             |
-| `middleware`      | `Middleware[]`                                                    | [See docs](/typehold-fetch/middleware-auth)                                                                                                                                                                                        |
+| `middleware`      | `Middleware[]`                                                    | [See docs](./middleware-auth.md)                                                                                                                                                                                        |
 | (Fetch options)   |                                                                   | Any valid fetch option (`headers`, `mode`, `cache`, `signal`, …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options))                                                                                         |
 
 ## wrapAsPathBasedClient
@@ -128,11 +123,8 @@ const client = createClient({
 | form (exploded)          | `/users?role=admin&firstName=Alex`                   |
 | **deepObject (default)** | `/users?id[role]=admin&id[firstName]=Alex`           |
 
-::: tip
-
-**deepObject** is always exploded, so it doesn’t matter if you set `explode: true` or `explode: false`—it’ll generate the same output.
-
-:::
+> [!TIP]
+> **deepObject** is always exploded, so it doesn’t matter if you set `explode: true` or `explode: false`—it’ll generate the same output.
 
 ### Alternate function syntax
 
@@ -157,11 +149,8 @@ const client = createClient({
 });
 ```
 
-::: warning
-
-When serializing yourself, the string will be kept exactly as-authored, so you’ll have to call [encodeURI](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURI) or [encodeURIComponent](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) to escape special characters.
-
-:::
+> [!WARNING]
+> When serializing yourself, the string will be kept exactly as-authored, so you’ll have to call [encodeURI](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURI) or [encodeURIComponent](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) to escape special characters.
 
 ## bodySerializer
 
@@ -183,16 +172,13 @@ const { data, error } = await client.PUT("/submit", {
 });
 ```
 
-::: tip
-
-For convenience, `typehold-fetch` sets `Content-Type` to `application/json` automatically
-for any request that provides value for the `body` parameter. When the `bodySerializer` returns an instance of `FormData`,
-`Content-Type` is omitted, allowing the browser to set it automatically with the correct message part boundary.
-
-You can also set `Content-Type` manually through `headers` object either in the fetch options,
-or when instantiating the client.
-
-:::
+> [!TIP]
+> For convenience, `typehold-fetch` sets `Content-Type` to `application/json` automatically
+> for any request that provides value for the `body` parameter. When the `bodySerializer` returns an instance of `FormData`,
+> `Content-Type` is omitted, allowing the browser to set it automatically with the correct message part boundary.
+>
+> You can also set `Content-Type` manually through `headers` object either in the fetch options,
+> or when instantiating the client.
 
 ### URL-encoded body
 
@@ -318,7 +304,7 @@ Each middleware callback can return:
 
 To remove middleware, call `client.eject(middleware)`:
 
-```ts{9}
+```ts
 const myMiddleware = {
   // …
 };
@@ -330,4 +316,4 @@ client.use(myMiddleware);
 client.eject(myMiddleware);
 ```
 
-For additional guides & examples, see [Middleware & Auth](/typehold-fetch/middleware-auth)
+For additional guides & examples, see [Middleware & Auth](./middleware-auth.md)

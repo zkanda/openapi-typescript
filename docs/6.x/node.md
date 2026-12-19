@@ -1,8 +1,3 @@
----
-title: openapi-typescript Node.js API
-description: Programmatic usage and unlimited flexibility.
----
-
 # Node.js API
 
 The Node API may be useful if dealing with dynamically-created schemas, or you’re using within context of a larger application. Pass in either a JSON-friendly object to load a schema from memory, or a string to load a schema from a local file or remote URL.
@@ -13,11 +8,10 @@ The Node API may be useful if dealing with dynamically-created schemas, or you�
 npm i --save-dev openapi-typescript
 ```
 
-::: tip Recommended
-
-For the best experience, use Node ESM by adding `"type": "module"` to `package.json` ([docs](https://nodejs.org/api/esm.html#enabling))
-
-:::
+> [!TIP]
+> **Recommended**
+>
+> For the best experience, use Node ESM by adding `"type": "module"` to `package.json` ([docs](https://nodejs.org/api/esm.html#enabling))
 
 ## Usage
 
@@ -37,13 +31,12 @@ const output = await openapiTS(localPath);
 const output = await openapiTS("https://myurl.com/v1/openapi.yaml");
 ```
 
-::: info
-
-A YAML string isn’t supported in the Node.js API (you’ll need to [convert it to JSON](https://www.npmjs.com/package/js-yaml). But loading YAML via URL is still supported in Node.js
+> [!NOTE]
+> A YAML string isn’t supported in the Node.js API (you’ll need to [convert it to JSON](https://www.npmjs.com/package/js-yaml). But loading YAML via URL is still supported in Node.js
 
 ## Options
 
-The Node API supports all the [CLI flags](/cli#options) in `camelCase` format, plus the following additional options:
+The Node API supports all the [CLI flags](./cli.md#options) in `camelCase` format, plus the following additional options:
 
 | Name            |      Type       | Default | Description                                                                                                          |
 | :-------------- | :-------------: | :------ | :------------------------------------------------------------------------------------------------------------------- |
