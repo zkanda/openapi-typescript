@@ -795,4 +795,80 @@ describe("discriminator values", () => {
         "Member: <Base> & { member?: string; };",
     );
   });
+
+  test("a schema can extend several parents with discriminators", async () => {
+    const parent = (property: string, mapping?: Record<string, string>) => ({
+      ...object({ [property]: string }, [property]),
+      discriminator: { propertyName: property, ...(mapping && { mapping }) },
+    });
+    const types = await generate({
+      A: parent("type", { cat: "Cat", kitten: "Kitten" }),
+      B: parent("kind"),
+      Cat: { allOf: [ref("A"), ref("B")] },
+      Kitten: { allOf: [ref("Cat")] },
+    });
+    expect(types).toBe(
+      "A: { type: string; }; B: { kind: string; }; " +
+        'Cat: Omit<<A>, "type"> & Omit<<B>, "kind"> & { type: "cat"; } & { kind: "Cat"; }; ' +
+        'Kitten: Omit<<Cat>, "type" | "kind"> & { type: "kitten"; } & { kind: "Kitten"; };',
+    );
+  });
+
+  test("a member can extend another member", async () => {
+    const types = await generate({
+      Pet: { oneOf: [ref("Dog"), ref("Poodle")], discriminator: { propertyName: "type" } },
+      Dog: object({}),
+      Poodle: { allOf: [ref("Dog")] },
+    });
+    expect(types).toBe(
+      'Pet: <Dog> | <Poodle>; Dog: { type: "Dog"; }; Poodle: Omit<<Dog>, "type"> & { type: "Poodle"; };',
+    );
+  });
+
+  test("maps of their own union keep the union", async () => {
+    const item = { allOf: [ref("Value"), object({ extra: string })] };
+    const types = await generate({
+      Value: { oneOf: [ref("Map"), string] },
+      Map: { type: "object", additionalProperties: item },
+    });
+    expect(types).toBe("Value: <Map> | string; Map: { [key: string]: <Value> & { extra?: string; }; };");
+  });
+
+  test("a oneOf that only lists required properties isn’t a union", async () => {
+    const oneOf = [{ required: ["a"] }, { required: ["b"] }];
+    const types = await generate({
+      Pet: { ...object({ type: string }, ["type"]), oneOf, discriminator: { propertyName: "type" } },
+      Cat: { allOf: [ref("Pet")] },
+      Union: { oneOf: [ref("Member")], discriminator: { propertyName: "kind" } },
+      Member: { ...object({}), oneOf },
+    });
+    expect(types).toContain('Cat: { type: "Cat"; } & Omit<<Pet>, "type">;');
+    expect(types).toContain('Member: { kind: "Member"; }');
+  });
+
+  test("boolean schemas", async () => {
+    const types = await generate({
+      Pet: { oneOf: [ref("Cat")], discriminator: { propertyName: "type" } },
+      Cat: object({ type: true }),
+      Any: { anyOf: [true, ref("Cat")] },
+      Extended: { allOf: [ref("Any"), object({ name: string })] },
+    });
+    expect(types).toBe(
+      'Pet: <Cat>; Cat: { type: "Cat"; }; Any: unknown | <Cat>; Extended: <Any> & { name?: string; };',
+    );
+  });
+
+  test("unions inside unions", async () => {
+    const types = await generate({
+      Pet: { oneOf: [ref("Canine"), ref("Cat")], discriminator: { propertyName: "type" } },
+      Canine: { oneOf: [ref("Dog"), ref("Wolf")] },
+      Cat: object({ type: string }),
+      Dog: object({ type: string }),
+      Wolf: object({ type: string }),
+    });
+    expect(types).toBe(
+      'Pet: <Canine> | <Cat>; Canine: <Dog> | <Wolf>; Cat: { type: "Cat"; }; ' +
+        'Dog: { type: "Dog"; }; Wolf: { type: "Wolf"; };',
+    );
+  });
 });

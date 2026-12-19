@@ -249,6 +249,16 @@ function getMapping(discriminator: DiscriminatorObject): [value: string, ref: st
     .map(([value, ref]) => [value, /[#/.]/.test(ref) ? ref : createRef(["components", "schemas", ref])]);
 }
 
+/** Is this a oneOf/anyOf of schemas? (as opposed to one that only lists alternatives for `required`) */
+function isUnion(schema: SchemaObject | undefined): boolean {
+  return [...(schema?.oneOf ?? []), ...(schema?.anyOf ?? [])].some((item: any) =>
+    item && typeof item === "object"
+      ? (item.type && item.type !== "object") ||
+        ["$ref", "properties", "allOf", "oneOf", "anyOf", "enum", "const"].some((key) => key in item)
+      : item === true,
+  );
+}
+
 /** Does this oneOf/anyOf include the schema at `ref`, directly or through other compositions? */
 export function isInUnion(
   union: SchemaObject,
@@ -258,8 +268,11 @@ export function isInUnion(
   const visited = new Set<string>();
   const search = (items: (SchemaObject | ReferenceObject)[]): boolean =>
     items.some((item) => {
+      if (!item || typeof item !== "object") {
+        return false; // boolean schema
+      }
       let node: SchemaObject | undefined = item as SchemaObject;
-      if (item && "$ref" in item) {
+      if ("$ref" in item) {
         if (item.$ref === ref) {
           return true;
         }
@@ -282,9 +295,11 @@ function getDeclaredValues(
   visited: string[] = [],
 ): unknown[] | undefined {
   const declared: unknown[][] = [];
-  let propertySchema = (schema as { properties?: Record<string, SchemaObject | ReferenceObject> })?.properties?.[
-    property
-  ];
+  const { properties } = (schema ?? {}) as { properties?: Record<string, SchemaObject | ReferenceObject | boolean> };
+  let propertySchema = properties?.[property];
+  if (typeof propertySchema !== "object") {
+    propertySchema = undefined; // boolean schema
+  }
   if (propertySchema && "$ref" in propertySchema) {
     propertySchema = resolve(propertySchema.$ref);
   }
@@ -294,6 +309,9 @@ function getDeclaredValues(
     declared.push(propertySchema.enum.filter((value) => value !== null));
   }
   for (const item of schema?.allOf ?? []) {
+    if (!item || typeof item !== "object") {
+      continue;
+    }
     const $ref = "$ref" in item ? item.$ref : undefined;
     if ($ref && visited.includes($ref)) {
       continue;
@@ -319,11 +337,13 @@ function getDeclaredValues(
  * Find the discriminators in a document, and write each one’s values into the schemas it tells apart.
  * - `objects`: the discriminator each schema has, or inherits through `allOf`
  * - `refsHandled`: the schemas that had their values written
+ * - `propertiesHandled`: which properties those values were written to
  */
 export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) {
   const resolve = ($ref: string) => resolveRef<SchemaObject>(schema, $ref, { silent: true });
   const objects: Record<string, DiscriminatorObject> = {};
   const refsHandled: string[] = [];
+  const propertiesHandled: Record<string, string[]> = {};
 
   /** the schemas to write values to. `mapped` values come from a mapping; otherwise, it’s up to the schema */
   const targets = new Map<
@@ -338,6 +358,25 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
     }
     targets.set(key, target);
   }
+  /** Add the members of a union, and of any unions inside it */
+  function addMembers(
+    union: SchemaObject,
+    discriminator: DiscriminatorObject,
+    discriminatorRef: string,
+    visited = new Set(getMapping(discriminator).map(([, ref]) => ref)),
+  ) {
+    for (const item of [...(union.oneOf ?? []), ...(union.anyOf ?? [])]) {
+      if (item && typeof item === "object" && "$ref" in item && !visited.has(item.$ref)) {
+        visited.add(item.$ref);
+        const member = resolve(item.$ref);
+        if (member && isUnion(member)) {
+          addMembers(member, discriminator, discriminatorRef, visited);
+        } else {
+          addTarget(item.$ref, discriminator, discriminatorRef, []);
+        }
+      }
+    }
+  }
 
   // 1. collect every discriminator, and the schemas in the oneOf next to it
   walk(schema, (obj, path) => {
@@ -349,11 +388,7 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
     objects[ref] = discriminator;
 
     if (Array.isArray(obj.oneOf)) {
-      for (const item of obj.oneOf as (SchemaObject | ReferenceObject)[]) {
-        if ("$ref" in item) {
-          addTarget(item.$ref, discriminator, ref, []);
-        }
-      }
+      addMembers(obj as SchemaObject, discriminator, ref);
       for (const [value, mappedRef] of getMapping(discriminator)) {
         addTarget(mappedRef, discriminator, ref, [value]);
       }
@@ -362,40 +397,44 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
 
   // 2. collect the schemas that inherit a discriminator through allOf
   const own = { ...objects };
-  function getInherited(
-    ref: string,
-    allOf: (SchemaObject | ReferenceObject)[],
-    visited: string[] = [],
-  ): { discriminator: DiscriminatorObject; parentRef: string } | undefined {
+  type Inherited = { discriminator: DiscriminatorObject; parentRef: string };
+  function getInherited(ref: string, allOf: (SchemaObject | ReferenceObject)[], visited: string[] = []): Inherited[] {
+    const inherited: Inherited[] = [];
     for (const item of allOf) {
+      if (!item || typeof item !== "object") {
+        continue;
+      }
       if (!("$ref" in item)) {
         if (item.discriminator?.propertyName) {
-          return { discriminator: item.discriminator, parentRef: ref };
+          inherited.push({ discriminator: item.discriminator, parentRef: ref });
         }
         continue;
       }
-      if (visited.includes(item.$ref)) {
+      const parentRef = item.$ref;
+      const parent = resolve(parentRef);
+      if (!parent || visited.includes(parentRef)) {
         continue;
       }
-      const parent = resolve(item.$ref);
-      const discriminator =
-        own[item.$ref] ?? getInherited(item.$ref, parent?.allOf ?? [], [...visited, item.$ref])?.discriminator;
-      if (!parent || !discriminator) {
-        continue;
+      const discriminators = getInherited(parentRef, parent.allOf ?? [], [...visited, parentRef]).map(
+        ({ discriminator }) => discriminator,
+      );
+      if (own[parentRef]) {
+        discriminators.unshift(own[parentRef]);
       }
-      // a union isn’t a parent: extending it keeps the values of its members (unless this is one of them)
-      const isUnion = !!(parent.oneOf?.length || parent.anyOf?.length);
-      if (
-        isUnion &&
-        !isInUnion(parent, ref, resolve) &&
-        !getMapping(discriminator).some(([, mappedRef]) => mappedRef === ref)
-      ) {
-        continue;
+      for (const discriminator of discriminators) {
+        // a union isn’t a parent: extending it keeps the values of its members (unless this is one of them)
+        if (
+          !isUnion(parent) ||
+          isInUnion(parent, ref, resolve) ||
+          getMapping(discriminator).some(([, mappedRef]) => mappedRef === ref)
+        ) {
+          inherited.push({ discriminator, parentRef });
+        }
       }
-      return { discriminator, parentRef: item.$ref };
     }
-    return undefined;
+    return inherited;
   }
+  const unmapped: ({ ref: string } & Inherited)[] = [];
   walk(schema, (obj, path) => {
     // only a named schema can stand for a discriminator value
     const isNamedSchema = path.length === 3 && path[0] === "components" && path[1] === "schemas";
@@ -403,21 +442,30 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
       return;
     }
     const ref = createRef(path);
-    const inherited = getInherited(ref, obj.allOf);
-    if (!inherited) {
-      return;
-    }
-    const { discriminator, parentRef } = inherited;
-    objects[ref] ??= { ...discriminator };
-    const mapped = getMapping(discriminator)
-      .filter(([, mappedRef]) => mappedRef === ref)
-      .map(([value]) => value);
-    const declared = getDeclaredValues(obj as SchemaObject, discriminator.propertyName, resolve);
-    // (if neither applies, the value is the schema name. createDiscriminatorProperty() adds that)
-    if (mapped.length || (declared && !declared.includes(path[2]))) {
-      addTarget(ref, discriminator, parentRef, mapped);
+    for (const { discriminator, parentRef } of getInherited(ref, obj.allOf)) {
+      objects[ref] ??= { ...discriminator };
+      const mapped = getMapping(discriminator)
+        .filter(([, mappedRef]) => mappedRef === ref)
+        .map(([value]) => value);
+      const declared = getDeclaredValues(obj as SchemaObject, discriminator.propertyName, resolve);
+      if (
+        mapped.length ||
+        (declared && !declared.includes(path[2])) ||
+        objects[ref].propertyName !== discriminator.propertyName
+      ) {
+        addTarget(ref, discriminator, parentRef, mapped);
+      } else {
+        unmapped.push({ ref, discriminator, parentRef });
+      }
     }
   });
+  // createDiscriminatorProperty() adds the schema name as the value, but only to schemas that get no other values
+  const targetRefs = new Set([...targets.values()].map(({ ref }) => ref));
+  for (const { ref, discriminator, parentRef } of unmapped) {
+    if (targetRefs.has(ref)) {
+      addTarget(ref, discriminator, parentRef, []);
+    }
+  }
 
   // 3. decide on all values before writing any, so they don’t depend on the order of schemas
   const patches = [...targets.values()].map((target) => {
@@ -426,10 +474,9 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
       return { ...target, values: [...mapped], keepProperty: false };
     }
     const resolved = resolve(ref);
-    const isUnion = !!(resolved?.oneOf?.length || resolved?.anyOf?.length);
     const name = parseRef(ref).pointer.pop();
-    if (!name || isUnion) {
-      return undefined; // a union’s members have their own values
+    if (!name) {
+      return undefined;
     }
     // without a mapping the value is the schema name, unless the schema says that can’t be
     const declared = getDeclaredValues(resolved, discriminator.propertyName, resolve);
@@ -438,16 +485,16 @@ export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) 
       : { ...target, values: [name], keepProperty: false };
   });
   for (const patch of patches) {
-    if (
-      patch &&
-      patchDiscriminatorEnum(schema as unknown as SchemaObject, patch.ref, patch.values, patch, options) &&
-      !refsHandled.includes(patch.ref)
-    ) {
-      refsHandled.push(patch.ref);
+    if (patch && patchDiscriminatorEnum(schema as unknown as SchemaObject, patch.ref, patch.values, patch, options)) {
+      propertiesHandled[patch.ref] ??= [];
+      propertiesHandled[patch.ref].push(patch.discriminator.propertyName);
+      if (!refsHandled.includes(patch.ref)) {
+        refsHandled.push(patch.ref);
+      }
     }
   }
 
-  return { objects, refsHandled };
+  return { objects, refsHandled, propertiesHandled };
 }
 
 /** Walk through any JSON-serializable (i.e. non-circular) object */

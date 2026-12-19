@@ -12385,7 +12385,7 @@ export interface components {
              */
             kernel?: number;
         };
-        droplet_action_snapshot: components["schemas"]["droplet_action"] & {
+        droplet_action_snapshot: Omit<components["schemas"]["droplet_action"], "type"> & {
             /**
              * @description The name to give the new snapshot of the Droplet.
              * @example Nifty New Snapshot

@@ -141,25 +141,28 @@ export default function transformSchemaObject(
     );
   }
 
-  /** Does this schema have its own value for the discriminator property it inherits? */
-  function replacesProperty(name: string): boolean {
-    const { objects, refsHandled } = options.ctx.discriminators;
-    const path = options.path ?? "";
-    if (!refsHandled.includes(path)) {
-      // see transformSchemaObjectCore()
-      return !(schemaObject as SchemaObject).discriminator && objects[path]?.propertyName === name;
-    }
-    return !!(schemaObject as SchemaObject).allOf?.some((item) => "properties" in item && !!item.properties?.[name]);
+  /** Get the discriminator properties a schema has a value for */
+  function getDiscriminatorProperties(path: string | undefined, own?: DiscriminatorObject): string[] {
+    const { objects, propertiesHandled } = options.ctx.discriminators;
+    const names = [(own ?? objects[path ?? ""])?.propertyName, ...(propertiesHandled?.[path ?? ""] ?? [])];
+    return [...new Set(names.filter((name) => name !== undefined))];
   }
+
+  /** The discriminator properties this schema has its own value for, rather than the one it inherits */
+  const replaced = options.ctx.discriminators.refsHandled.includes(options.path ?? "")
+    ? (options.ctx.discriminators.propertiesHandled?.[options.path ?? ""] ?? [])
+    : (schemaObject as SchemaObject).discriminator
+      ? []
+      : getDiscriminatorProperties(options.path); // see transformSchemaObjectCore()
 
   /** Collect allOf with Omit<> for discriminators */
   function collectAllOfCompositions(items: (SchemaObject | ReferenceObject)[], required?: string[]): TypeNode[] {
     const output: TypeNode[] = [];
     for (const item of items) {
-      const discriminator: DiscriminatorObject | undefined =
-        ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
-      // only omit the discriminator property if this schema replaces it with its own
-      const isReplaced = !!discriminator && replacesProperty(discriminator.propertyName);
+      const omitted = getDiscriminatorProperties(
+        "$ref" in item ? item.$ref : undefined,
+        (item as SchemaObject).discriminator,
+      ).filter((name) => replaced.includes(name));
       let itemType: TypeNode;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
@@ -176,7 +179,7 @@ export default function transformSchemaObject(
             (key) =>
               !!resolved.properties?.[key] &&
               // the discriminator property is omitted below
-              !(isReplaced && key === discriminator?.propertyName) &&
+              !omitted.includes(key) &&
               // or we have already added it as required
               !(isHandled && resolved.required?.includes(key)),
           );
@@ -194,8 +197,8 @@ export default function transformSchemaObject(
         itemType = transformSchemaObject({ ...item, required: itemRequired }, options);
       }
 
-      if (isReplaced) {
-        output.push(tsOmit(itemType, [discriminator.propertyName]));
+      if (omitted.length) {
+        output.push(tsOmit(itemType, omitted));
       } else {
         output.push(itemType);
       }
@@ -314,19 +317,21 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
 
     // type: array (with support for tuples)
     if (schemaObject.type === "array") {
+      // (items are schemas of their own, not part of this one)
+      const itemOptions = { ...options, path: createRef([options.path, "items"]) };
       // default to `unknown[]`
       let itemType: TypeNode = UNKNOWN;
       // tuple type
       if (schemaObject.prefixItems || Array.isArray(schemaObject.items)) {
         const prefixItems = schemaObject.prefixItems ?? (schemaObject.items as (SchemaObject | ReferenceObject)[]);
-        itemType = { kind: "tuple", elements: prefixItems.map((item) => transformSchemaObject(item, options)) };
+        itemType = { kind: "tuple", elements: prefixItems.map((item) => transformSchemaObject(item, itemOptions)) };
       }
       // standard array type
       else if (schemaObject.items) {
         if (hasKey(schemaObject.items, "type") && schemaObject.items.type === "array") {
-          itemType = { kind: "array", element: transformSchemaObject(schemaObject.items, options) };
+          itemType = { kind: "array", element: transformSchemaObject(schemaObject.items, itemOptions) };
         } else {
-          itemType = transformSchemaObject(schemaObject.items, options);
+          itemType = transformSchemaObject(schemaObject.items, itemOptions);
         }
       }
 
@@ -470,8 +475,9 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
     const hasExplicitPatternProperties =
       typeof patternProperties === "object" && patternProperties !== null && Object.keys(patternProperties).length > 0;
     const stringIndexTypes = [];
+    const valueOptions = { ...options, path: createRef([options.path, "additionalProperties"]) };
     if (hasExplicitAdditionalProperties) {
-      stringIndexTypes.push(transformSchemaObject(schemaObject.additionalProperties as SchemaObject, options));
+      stringIndexTypes.push(transformSchemaObject(schemaObject.additionalProperties as SchemaObject, valueOptions));
     }
     if (hasImplicitAdditionalProperties || (!schemaObject.additionalProperties && options.ctx.additionalProperties)) {
       stringIndexTypes.push(UNKNOWN);
@@ -481,7 +487,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
         patternProperties as Record<string, SchemaObject | ReferenceObject>,
         options.ctx,
       )) {
-        stringIndexTypes.push(transformSchemaObject(v, options));
+        stringIndexTypes.push(transformSchemaObject(v, valueOptions));
       }
     }
 
