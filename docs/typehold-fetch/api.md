@@ -38,6 +38,10 @@ client.GET("/my-url", options);
 | `middleware`      | `Middleware[]`                                                    | [See docs](./middleware-auth.md)                                                                                                                                                                                        |
 | (Fetch options)   |                                                                   | Any valid fetch option (`headers`, `mode`, `cache`, `signal`, …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options))                                                                                         |
 
+`parseAs` also sets the type of `data`. A known value gives that body type, and a value that may be `undefined` adds the JSON type.
+A `parseAs` of any value gives every body type when it is required, and the JSON type when it is optional (as in a `FetchOptions` variable).
+Without `strictNullChecks`, or with `exactOptionalPropertyTypes`, TypeScript can’t tell those two apart, so both give the JSON type.
+
 ## wrapAsPathBasedClient
 
 **wrapAsPathBasedClient** wraps the result of `createClient()` to return a [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)-based client that allows path-indexed calls:

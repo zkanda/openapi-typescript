@@ -394,6 +394,7 @@ describe("params", () => {
 
         await client.GET("/query-params", {
           params: {
+            // @ts-expect-error the schema only declares `array`
             query: { array: [], second_array: [], third_array: [] },
           },
         });

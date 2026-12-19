@@ -106,7 +106,17 @@ export type RequestBodyOption<T> =
       ? { body?: Writable<OperationRequestBodyContent<T>> }
       : { body: Writable<OperationRequestBodyContent<T>> };
 
-export type FetchOptions<T> = RequestOptions<T> & Omit<RequestInit, "body" | "headers">;
+// Note: every option except `params` and `body` lives in ONE object type, not an intersection of several.
+// TypeScript checks an object literal like `{ ...init, parseAs: "text" }` in a generic function against each
+// member of an intersection on its own, and reports the keys that belong to the other members as unknown.
+export type FetchOptions<T> = ParamsOption<T> & RequestBodyOption<T> & FetchOwnOptions<T>;
+
+/** Options for one request other than `params` and `body`: the client’s own, and fetch’s */
+export type FetchOwnOptions<T, As = ParseAs> = Flatten<
+  RequestOwnOptions<T, As> & Omit<RequestInit, "body" | "headers">
+>;
+
+type Flatten<T> = { [K in keyof T]: T[K] };
 
 // Readable<T> strips $Write markers (writeOnly properties excluded from response)
 export type FetchResponse<T extends Record<string | number, any>, Options, Media extends MediaType> =
@@ -121,17 +131,19 @@ export type FetchResponse<T extends Record<string | number, any>, Options, Media
       response: Response;
     };
 
-export type RequestOptions<T> = ParamsOption<T> &
-  RequestBodyOption<T> & {
-    baseUrl?: string;
-    querySerializer?: QuerySerializer<T> | QuerySerializerOptions;
-    bodySerializer?: BodySerializer<T>;
-    pathSerializer?: PathSerializer;
-    parseAs?: ParseAs;
-    fetch?: ClientOptions["fetch"];
-    headers?: HeadersOptions;
-    middleware?: Middleware[];
-  };
+export type RequestOptions<T> = ParamsOption<T> & RequestBodyOption<T> & RequestOwnOptions<T>;
+
+/** The client’s own options for one request, other than `params` and `body` */
+export type RequestOwnOptions<T, As = ParseAs> = {
+  baseUrl?: string;
+  querySerializer?: QuerySerializer<T> | QuerySerializerOptions;
+  bodySerializer?: BodySerializer<T>;
+  pathSerializer?: PathSerializer;
+  parseAs?: As;
+  fetch?: ClientOptions["fetch"];
+  headers?: HeadersOptions;
+  middleware?: Middleware[];
+};
 
 export type MergedOptions<T = unknown> = {
   baseUrl: string;
@@ -195,36 +207,72 @@ export type MaybeOptionalInit<Params, Location extends keyof Params> =
     ? FetchOptions<FilterKeys<Params, Location>> | undefined
     : FetchOptions<FilterKeys<Params, Location>>;
 
-// The final init param to accept.
-// - Determines if the param is optional or not.
-// - Performs arbitrary [key: string] addition.
-// Note: the addition MUST happen after all the inference happens (otherwise TS can’t infer if init is required or not).
-type InitParam<Init> =
-  RequiredKeysOf<Init> extends never ? [(Init & { [key: string]: unknown })?] : [Init & { [key: string]: unknown }];
+// What a `parseAs` value says about the response:
+// - a known value: the body is parsed that way
+// - maybe undefined: it may also be parsed as JSON, the default
+// - any value, from an optional property (e.g. a `FetchOptions` variable): unknown, so assume the default
+// - any value, from a required property: any kind of body
+// Without `strictNullChecks`, or with `exactOptionalPropertyTypes`, an optional `parseAs` has the same type
+// as a required one. There, any value assumes the default, and an optional known value counts as given.
+type ParseAsOption<As> = ParseAs extends As
+  ? OptionalLooksRequired extends true
+    ? {}
+    : undefined extends As
+      ? {}
+      : { parseAs: As }
+  : undefined extends As
+    ? { parseAs: undefined extends string ? As : NonNullable<As> | "json" }
+    : { parseAs: As };
+
+// (`undefined extends string`: no strictNullChecks; the other: exactOptionalPropertyTypes)
+type OptionalLooksRequired = undefined extends string
+  ? true
+  : { parseAs: undefined } extends { parseAs?: ParseAs }
+    ? false
+    : true;
+
+// The options a call accepts: `FetchOptions`, with two differences.
+// - `parseAs` is inferred. It’s the only option that is: everything else is checked against the schema’s
+//   types, so TypeScript reports unknown keys in `params` and `body`.
+// - Fetch options this library doesn’t know (e.g. Next.js’ `next`) are accepted.
+type CallOptions<T, As> = ParamsOption<T> &
+  RequestBodyOption<T> &
+  // (an optional property alone would drop `undefined` from the inferred `As`; the required one keeps it)
+  (CallOwnOptions<T, As> | CallOwnOptionsWithParseAs<T, As>);
+interface CallOwnOptions<T, As> extends FetchOwnOptions<T, As> {
+  [key: string]: unknown;
+}
+interface CallOwnOptionsWithParseAs<T, As> extends CallOwnOptions<T, As> {
+  parseAs: As;
+}
+
+// The final init param to accept: optional if nothing in it is required.
+type InitParam<T, As extends ParseAs | undefined> =
+  RequiredKeysOf<FetchOptions<T>> extends never ? [CallOptions<T, As>?] : [CallOptions<T, As>];
 
 export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
   Method extends HttpMethod,
   Media extends MediaType,
-> = <Path extends PathsWithMethod<Paths, Method>, Init extends MaybeOptionalInit<Paths[Path], Method>>(
+> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs | undefined = ParseAs | undefined>(
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<FilterKeys<Paths[Path], Method>, As>
+) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
 
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod,
   Path extends PathsWithMethod<Paths, Method>,
-  Init extends MaybeOptionalInit<Paths[Path], Method>,
+  As extends ParseAs | undefined = ParseAs | undefined,
 >(
   method: Method,
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<FilterKeys<Paths[Path], Method>, As>
+) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <Init extends MaybeOptionalInit<PathInfo, Method>>(
-    ...init: InitParam<Init>
-  ) => Promise<FetchResponse<PathInfo[Method], Init, Media>>;
+  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs | undefined = ParseAs | undefined>(
+    ...init: InitParam<FilterKeys<PathInfo, Method>, As>
+  ) => Promise<FetchResponse<PathInfo[Method], ParseAsOption<As>, Media>>;
 };
 
 export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
