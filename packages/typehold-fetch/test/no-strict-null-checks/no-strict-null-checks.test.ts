@@ -1,4 +1,5 @@
 import { assertType, describe, expect, expectTypeOf, test } from "vite-plus/test";
+import type { FetchOptions, ParseAs } from "../../src/index.js";
 import type { components, paths } from "../common/schemas/common.js";
 import { createObservedClient } from "../helpers.js";
 
@@ -104,5 +105,13 @@ describe("parseAs", () => {
     expectTypeOf(text.data).toEqualTypeOf<string>();
     const blob = await client.GET("/resources/{id}", { params, parseAs: "blob" });
     expectTypeOf(blob.data).toEqualTypeOf<Blob>();
+
+    const init: FetchOptions<paths["/resources/{id}"]["get"]> = { params };
+    const declared = await client.GET("/resources/{id}", init);
+    expectTypeOf(declared.data).toEqualTypeOf<Resource>();
+
+    // (known limit: without strictNullChecks, a required `parseAs` of any value can’t be told from the optional one)
+    const anyParseAs = await client.GET("/resources/{id}", { params, parseAs: "text" as ParseAs });
+    expectTypeOf(anyParseAs.data).toEqualTypeOf<Resource>();
   });
 });

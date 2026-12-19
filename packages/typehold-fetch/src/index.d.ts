@@ -210,17 +210,26 @@ export type MaybeOptionalInit<Params, Location extends keyof Params> =
 // What a `parseAs` value says about the response:
 // - a known value: the body is parsed that way
 // - maybe undefined: it may also be parsed as JSON, the default
-// - any value or undefined (e.g. from a `FetchOptions` variable): unknown, so assume the default
-type ParseAsOption<As> = undefined extends string
-  ? // without strictNullChecks, there’s no telling whether it may be undefined
-    ParseAs extends As
+// - any value, from an optional property (e.g. a `FetchOptions` variable): unknown, so assume the default
+// - any value, from a required property: any kind of body
+// Without `strictNullChecks`, or with `exactOptionalPropertyTypes`, an optional `parseAs` has the same type
+// as a required one. There, any value assumes the default, and an optional known value counts as given.
+type ParseAsOption<As> = ParseAs extends As
+  ? OptionalLooksRequired extends true
     ? {}
-    : { parseAs: As }
-  : undefined extends As
-    ? ParseAs extends As
+    : undefined extends As
       ? {}
-      : { parseAs: NonNullable<As> | "json" }
+      : { parseAs: As }
+  : undefined extends As
+    ? { parseAs: undefined extends string ? As : NonNullable<As> | "json" }
     : { parseAs: As };
+
+// (`undefined extends string`: no strictNullChecks; the other: exactOptionalPropertyTypes)
+type OptionalLooksRequired = undefined extends string
+  ? true
+  : { parseAs: undefined } extends { parseAs?: ParseAs }
+    ? false
+    : true;
 
 // The options a call accepts: `FetchOptions`, with two differences.
 // - `parseAs` is inferred. It’s the only option that is: everything else is checked against the schema’s

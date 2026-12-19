@@ -12,5 +12,5 @@
     "target": "ESNext"
   },
   "include": ["src", "test"],
-  "exclude": ["examples", "node_modules", "test/no-strict-null-checks"]
+  "exclude": ["examples", "node_modules", "test/no-strict-null-checks", "test/exact-optional-property-types"]
 }
