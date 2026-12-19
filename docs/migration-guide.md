@@ -1,7 +1,36 @@
 ---
 title: Migration Guide
-description: Migrating between openapi-typescript versions
+description: Moving to Typehold from openapi-typescript, and between versions
 ---
+
+# Migrating to 9.x
+
+openapi-typescript is now Typehold. The packages are renamed; the options, the Node.js API and the generated types are the same as 8.x.
+
+| `openapi-typescript` 7.x and earlier | 8.x                                  | 9.x                |
+| :----------------------------------- | :----------------------------------- | :----------------- |
+| `openapi-typescript`                 | `@zkanda/openapi-typescript`         | `typehold`         |
+| `openapi-fetch`                      | `@zkanda/openapi-fetch`              | `typehold-fetch`   |
+| `openapi-typescript-helpers`         | `@zkanda/openapi-typescript-helpers` | `typehold-helpers` |
+
+Swap the packages (leave out `@zkanda/` if you’re coming from 7.x, and also follow “Migrating to 8.x” below):
+
+```bash
+npm uninstall @zkanda/openapi-typescript @zkanda/openapi-fetch
+npm i typehold-fetch
+npm i -D typehold
+```
+
+Then update imports:
+
+```diff
+- import createClient from "@zkanda/openapi-fetch";
++ import createClient from "typehold-fetch";
+```
+
+- **Regenerate your types once.** Comments in the generated file now say `typehold`, so `--check` fails until you do. The types themselves don’t change.
+- **The CLI command is `typehold`.** `openapi-typescript` still works as an alias.
+- **Debug output** is turned on with `DEBUG=typehold:*` instead of `DEBUG=openapi-ts:*`.
 
 # Migrating to 8.x
 
@@ -110,4 +139,4 @@ The biggest change is the handling of `string`s—in 6.x a string could refer to
 
 ---
 
-[See the full CHANGELOG](https://github.com/zkanda/openapi-typescript/blob/main/packages/openapi-typescript/CHANGELOG.md)
+[See the full CHANGELOG](https://github.com/zkanda/typehold/blob/main/packages/typehold/CHANGELOG.md)

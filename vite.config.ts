@@ -8,10 +8,10 @@ const IGNORE = [
   "docs/**",
   ".changeset/**",
   "pnpm-lock.yaml",
-  "packages/openapi-fetch/examples/**",
-  "packages/openapi-fetch/test/**/schemas/**",
-  "packages/openapi-typescript/examples/**",
-  "packages/openapi-typescript/test/fixtures/**",
+  "packages/typehold-fetch/examples/**",
+  "packages/typehold-fetch/test/**/schemas/**",
+  "packages/typehold/examples/**",
+  "packages/typehold/test/fixtures/**",
 ];
 
 export default defineConfig({
@@ -31,7 +31,7 @@ export default defineConfig({
     overrides: [
       {
         // this rule needs strictNullChecks, which this test project disables on purpose
-        files: ["packages/openapi-fetch/test/no-strict-null-checks/**"],
+        files: ["packages/typehold-fetch/test/no-strict-null-checks/**"],
         rules: { "typescript/no-useless-default-assignment": "off" },
       },
     ],

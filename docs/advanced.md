@@ -9,13 +9,13 @@ Advanced usage and various topics. Interpret this as loose recommendations for _
 
 ## Debugging
 
-To enable debugging, set `DEBUG=openapi-ts:*` as an env var like so:
+To enable debugging, set `DEBUG=typehold:*` as an env var like so:
 
 ```sh
-$ DEBUG=openapi-ts:* npx @zkanda/openapi-typescript schema.yaml -o my-types.ts
+$ DEBUG=typehold:* npx typehold schema.yaml -o my-types.ts
 ```
 
-To only see certain types of debug messages, you can set `DEBUG=openapi-ts:[scope]` instead. Valid scopes are `bundle` and `ts`.
+To only see certain types of debug messages, you can set `DEBUG=typehold:[scope]` instead. Valid scopes are `bundle` and `ts`.
 
 Note that debug messages will be suppressed if the output is `stdout`.
 
@@ -35,7 +35,7 @@ Different languages have different preferred syntax styles. To name a few:
 
 It’s tempting to want to rename API responses into `camelCase` that most JS styleguides encourage. However, **avoid renaming** because in addition to being a time sink, it introduces the following maintenance issues:
 
-- ❌ generated types (like the ones produced by openapi-typescript) now have to be manually typed again
+- ❌ generated types (like the ones produced by typehold) now have to be manually typed again
 - ❌ renaming has to happen at runtime, which means you’re slowing down your application for an invisible change
 - ❌ name transformation utilities have to be built & maintained (and tested!)
 - ❌ the API probably needs `snake_case` for requestBodies anyway, so all that work now has to be undone for every API request
@@ -50,7 +50,7 @@ The default behavior of [Additional Properties](https://swagger.io/docs/specific
 
 ### Be specific in your schema
 
-openapi-typescript will **never produce an `any` type**. Anything not explicated in your schema may as well not exist. For that reason, always be as specific as possible. Here’s how to get the most out of `additionalProperties`:
+Typehold will **never produce an `any` type**. Anything not explicated in your schema may as well not exist. For that reason, always be as specific as possible. Here’s how to get the most out of `additionalProperties`:
 
 <table>
   <thead>

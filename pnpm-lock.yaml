@@ -225,130 +225,7 @@ importers:
         specifier: 1.6.4
         version: 1.6.4(@algolia/client-search@5.68.0)(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vue/language-core@3.4.3)(postcss@8.5.35)(search-insights@2.17.3)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)
 
-  packages/openapi-fetch:
-    dependencies:
-      '@zkanda/openapi-typescript-helpers':
-        specifier: workspace:^
-        version: link:../openapi-typescript-helpers
-    devDependencies:
-      '@zkanda/openapi-typescript':
-        specifier: workspace:^
-        version: link:../openapi-typescript
-      express:
-        specifier: 5.3.0
-        version: 5.3.0(supports-color@11.0.0)
-      feature-fetch:
-        specifier: 0.1.2
-        version: 0.1.2
-      node-forge:
-        specifier: 1.4.0
-        version: 1.4.0
-      openapi-typescript-fetch:
-        specifier: 2.2.1
-        version: 2.2.1
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-      undici:
-        specifier: 7.30.1
-        version: 7.30.1
-      vite:
-        specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vue/language-core@3.4.3)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)'
-      vite-plus:
-        specifier: 'catalog:'
-        version: 1.11.1(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vitest/ui@5.1.2)(@vue/language-core@3.4.3)(playwright@1.64.1)(svelte@5.61.1)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)
-
-  packages/openapi-fetch/examples/nextjs:
-    dependencies:
-      '@zkanda/openapi-fetch':
-        specifier: workspace:^
-        version: link:../..
-      next:
-        specifier: ^16.4.2
-        version: 16.5.3(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: ^19.3.0
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.4)
-      '@zkanda/openapi-typescript':
-        specifier: workspace:^
-        version: link:../../../openapi-typescript
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
-
-  packages/openapi-fetch/examples/sveltekit:
-    devDependencies:
-      '@sveltejs/adapter-auto':
-        specifier: ^8.0.0
-        version: 8.0.1(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1))(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)(typescript@6.0.3))
-      '@sveltejs/kit':
-        specifier: ^3.1.0
-        version: 3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1))(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)(typescript@6.0.3)
-      '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.1
-        version: 7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)
-      '@zkanda/openapi-fetch':
-        specifier: workspace:^
-        version: link:../..
-      '@zkanda/openapi-typescript':
-        specifier: workspace:^
-        version: link:../../../openapi-typescript
-      svelte:
-        specifier: ^5.57.2
-        version: 5.61.1
-      svelte-check:
-        specifier: ^4.7.7
-        version: 4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@6.0.3)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1)'
-
-  packages/openapi-fetch/examples/vue-3:
-    dependencies:
-      '@zkanda/openapi-fetch':
-        specifier: workspace:^
-        version: link:../..
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.47(typescript@6.0.3)
-    devDependencies:
-      '@tsconfig/node20':
-        specifier: ^20.1.10
-        version: 20.1.11
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
-      '@vue/tsconfig':
-        specifier: ^0.9.1
-        version: 0.9.1(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
-      '@zkanda/openapi-typescript':
-        specifier: workspace:^
-        version: link:../../../openapi-typescript
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1)'
-      vue-tsc:
-        specifier: ^3.3.13
-        version: 3.4.3(typescript@6.0.3)
-
-  packages/openapi-typescript:
+  packages/typehold:
     dependencies:
       ansi-colors:
         specifier: ^4.1.3
@@ -379,7 +256,130 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vue/language-core@3.4.3)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1))(@vue/language-core@3.4.3)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)
 
-  packages/openapi-typescript-helpers:
+  packages/typehold-fetch:
+    dependencies:
+      typehold-helpers:
+        specifier: workspace:^
+        version: link:../typehold-helpers
+    devDependencies:
+      express:
+        specifier: 5.3.0
+        version: 5.3.0(supports-color@11.0.0)
+      feature-fetch:
+        specifier: 0.1.2
+        version: 0.1.2
+      node-forge:
+        specifier: 1.4.0
+        version: 1.4.0
+      openapi-typescript-fetch:
+        specifier: 2.2.1
+        version: 2.2.1
+      typehold:
+        specifier: workspace:^
+        version: link:../typehold
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      undici:
+        specifier: 7.30.1
+        version: 7.30.1
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vue/language-core@3.4.3)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@vitest/ui@5.1.2)(@vue/language-core@3.4.3)(playwright@1.64.1)(svelte@5.61.1)(typescript@7.1.2)(vue-tsc@3.4.3(typescript@7.1.2))(yaml@2.9.1)
+
+  packages/typehold-fetch/examples/nextjs:
+    dependencies:
+      next:
+        specifier: ^16.4.2
+        version: 16.5.3(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      typehold-fetch:
+        specifier: workspace:^
+        version: link:../..
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      typehold:
+        specifier: workspace:^
+        version: link:../../../typehold
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  packages/typehold-fetch/examples/sveltekit:
+    devDependencies:
+      '@sveltejs/adapter-auto':
+        specifier: ^8.0.0
+        version: 8.0.1(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1))(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)(typescript@6.0.3))
+      '@sveltejs/kit':
+        specifier: ^3.1.0
+        version: 3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1))(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)(typescript@6.0.3)
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.1
+        version: 7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(svelte@5.61.1)
+      svelte:
+        specifier: ^5.57.2
+        version: 5.61.1
+      svelte-check:
+        specifier: ^4.7.7
+        version: 4.8.1(picomatch@4.0.7)(svelte@5.61.1)(typescript@6.0.3)
+      typehold:
+        specifier: workspace:^
+        version: link:../../../typehold
+      typehold-fetch:
+        specifier: workspace:^
+        version: link:../..
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1)'
+
+  packages/typehold-fetch/examples/vue-3:
+    dependencies:
+      typehold-fetch:
+        specifier: workspace:^
+        version: link:../..
+      vue:
+        specifier: ^3.5.44
+        version: 3.5.47(typescript@6.0.3)
+    devDependencies:
+      '@tsconfig/node20':
+        specifier: ^20.1.10
+        version: 20.1.11
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.10
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+      '@vue/tsconfig':
+        specifier: ^0.9.1
+        version: 0.9.1(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
+      typehold:
+        specifier: workspace:^
+        version: link:../../../typehold
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.5)(@volar/typescript@2.4.34(typescript@6.0.3))(@vue/language-core@3.4.3)(typescript@6.0.3)(vue-tsc@3.4.3(typescript@6.0.3))(yaml@2.9.1)'
+      vue-tsc:
+        specifier: ^3.3.13
+        version: 3.4.3(typescript@6.0.3)
+
+  packages/typehold-helpers:
     devDependencies:
       typescript:
         specifier: 'catalog:'

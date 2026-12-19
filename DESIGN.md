@@ -4,7 +4,7 @@ How the packages work inside, and the rules to follow when changing them. For se
 
 ## How code generation works
 
-openapi-typescript does not depend on the TypeScript compiler. [`packages/openapi-typescript/src/lib/ts.ts`](./packages/openapi-typescript/src/lib/ts.ts) holds a minimal type AST and printer of its own. TypeScript 7.1 has node factories and a printer again (`typescript/ast/factory`, `typescript/sync`), but we avoid them by choice: printing goes through the native compiler, which is slower for our use and would add about 35 MB to every install, and its formatting could change between releases.
+Typehold does not depend on the TypeScript compiler. [`packages/typehold/src/lib/ts.ts`](./packages/typehold/src/lib/ts.ts) holds a minimal type AST and printer of its own. TypeScript 7.1 has node factories and a printer again (`typescript/ast/factory`, `typescript/sync`), but we avoid them by choice: printing goes through the native compiler, which is slower for our use and would add about 35 MB to every install, and its formatting could change between releases.
 
 ```
 OpenAPI spec ──► src/transform/*.ts ──► TypeNode tree ──► astToString() ──► .d.ts
@@ -36,13 +36,13 @@ Declarations (`interface`, `alias`, `raw`) wrap these at the top level. A `Membe
 
 ### The printer rule
 
-Formatting is frozen at what TypeScript 5.9’s printer produced: 4-space indent, multi-line object types and tuples, parentheses inside arrays/unions/intersections, and `escapeNonAsciiString()` escaping. The example snapshots in `packages/openapi-typescript/examples/` (GitHub, Stripe, DigitalOcean, Octokit) enforce it, not TypeScript, so later TypeScript formatting changes are not followed. `vp run update:examples` regenerates them; any diff there is a formatting change.
+Formatting is frozen at what TypeScript 5.9’s printer produced: 4-space indent, multi-line object types and tuples, parentheses inside arrays/unions/intersections, and `escapeNonAsciiString()` escaping. The example snapshots in `packages/typehold/examples/` (GitHub, Stripe, DigitalOcean, Octokit) enforce it, not TypeScript, so later TypeScript formatting changes are not followed. `vp run update:examples` regenerates them; any diff there is a formatting change.
 
 ### Validity check
 
 Nothing in the AST stops invalid TypeScript (names and literals are printed verbatim), so every test also type-checks its output. `test/typecheck-output.ts` records each `astToString()` call during a test file, wraps fragments as `type T = …;`, and runs `tsc` over them; names the full document would declare (`components`, `paths`, …) are stubbed. A failure lists the `tsc` errors and the offending source.
 
-## openapi-fetch
+## typehold-fetch
 
 Types and runtime are written separately: `src/index.d.ts` holds the type inference, `src/index.js` the runtime. Change both together.
 

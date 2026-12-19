@@ -8,7 +8,7 @@ export default defineConfig({
       {
         text: "Version",
         items: [
-          { text: "7.x", link: "/introduction" },
+          { text: "9.x", link: "/introduction" },
           { text: "6.x", link: "/6.x/introduction" },
         ],
       },
@@ -27,23 +27,23 @@ export default defineConfig({
           ],
         },
         {
-          text: "openapi-fetch",
+          text: "typehold-fetch",
           items: [
-            { text: "Getting Started", link: "/openapi-fetch/" },
+            { text: "Getting Started", link: "/typehold-fetch/" },
             {
               text: "Middleware & Auth",
-              link: "/openapi-fetch/middleware-auth",
+              link: "/typehold-fetch/middleware-auth",
             },
-            { text: "Testing", link: "/openapi-fetch/testing" },
-            { text: "Examples", link: "/openapi-fetch/examples" },
-            { text: "API", link: "/openapi-fetch/api" },
+            { text: "Testing", link: "/typehold-fetch/testing" },
+            { text: "Examples", link: "/typehold-fetch/examples" },
+            { text: "API", link: "/typehold-fetch/api" },
           ],
         },
       ],
-      // default (7.x) docs
+      // default docs
       "/": [
         {
-          text: "openapi-typescript (7.x)",
+          text: "typehold",
           items: [
             { text: "Introduction", link: "/introduction" },
             { text: "CLI", link: "/cli" },
@@ -54,16 +54,16 @@ export default defineConfig({
           ],
         },
         {
-          text: "openapi-fetch",
+          text: "typehold-fetch",
           items: [
-            { text: "Getting Started", link: "/openapi-fetch/" },
+            { text: "Getting Started", link: "/typehold-fetch/" },
             {
               text: "Middleware & Auth",
-              link: "/openapi-fetch/middleware-auth",
+              link: "/typehold-fetch/middleware-auth",
             },
-            { text: "Testing", link: "/openapi-fetch/testing" },
-            { text: "Examples", link: "/openapi-fetch/examples" },
-            { text: "API", link: "/openapi-fetch/api" },
+            { text: "Testing", link: "/typehold-fetch/testing" },
+            { text: "Examples", link: "/typehold-fetch/examples" },
+            { text: "API", link: "/typehold-fetch/api" },
           ],
         },
         { text: "About", link: "/about" },
@@ -72,12 +72,12 @@ export default defineConfig({
     socialLinks: [
       {
         icon: "github",
-        link: "https://github.com/zkanda/openapi-typescript",
+        link: "https://github.com/zkanda/typehold",
       },
     ],
     footer: {
       message:
-        'Released under the <a href="https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE">MIT License</a>.',
+        'Released under the <a href="https://github.com/zkanda/typehold/blob/main/LICENSE">MIT License</a>.',
     },
   },
 });

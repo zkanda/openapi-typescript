@@ -1,5 +1,5 @@
 ---
-title: openapi-typescript Node.js API
+title: typehold Node.js API
 description: Programmatic usage and unlimited flexibility.
 ---
 
@@ -10,7 +10,7 @@ The Node API may be useful if dealing with dynamically-created schemas, or youâ€
 ## Setup
 
 ```bash
-npm i --save-dev @zkanda/openapi-typescript
+npm i --save-dev typehold
 ```
 
 ::: tip Recommended
@@ -37,7 +37,7 @@ The Node API returns a `Promise` with the generated TypeScript as a `string`. Pr
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import openapiTS, { COMMENT_HEADER } from "@zkanda/openapi-typescript";
+import openapiTS, { COMMENT_HEADER } from "typehold";
 
 const output = await openapiTS(new URL("./my-schema.yaml", import.meta.url));
 

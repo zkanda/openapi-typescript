@@ -1,0 +1,26 @@
+{
+  "name": "@example/typehold-fetch-vue-3",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --build --force",
+    "generate": "typehold src/schema/catfact.json -o src/generated/catfact.d.ts"
+  },
+  "dependencies": {
+    "typehold-fetch": "workspace:^",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@tsconfig/node20": "^20.1.10",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/tsconfig": "^0.9.1",
+    "typehold": "workspace:^",
+    "typescript": "^6.0.3",
+    "vite": "catalog:",
+    "vue-tsc": "^3.3.13"
+  }
+}

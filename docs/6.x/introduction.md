@@ -3,7 +3,7 @@ title: openapi-typescript
 description: Quickstart
 ---
 
-<img src="/assets/openapi-ts.svg" alt="openapi-typescript" width="200" height="40" />
+# openapi-typescript 6.x
 
 openapi-typescript turns [OpenAPI 3.0 & 3.1](https://spec.openapis.org/oas/latest.html) schemas into TypeScript quickly using Node.js. No Java/node-gyp/running OpenAPI servers necessary.
 
@@ -76,7 +76,7 @@ type ErrorResponse =
 
 From here, you can use these types for any of the following (but not limited to):
 
-- Using an OpenAPI-supported fetch client (like [openapi-fetch](/openapi-fetch/))
+- Using an OpenAPI-supported fetch client (like [openapi-fetch](/typehold-fetch/))
 - Asserting types for other API requestBodies and responses
 - Building core business logic based on API types
 - Validating mock test data is up-to-date with the current schema
