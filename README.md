@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="docs/assets/mascot.svg" alt="The Typehold mascot: a water buffalo with horns shaped like curly braces" width="180">
+
 # Typehold
+
+</div>
 
 Types that hold to your API. Typehold turns an OpenAPI 3.0 or 3.1 schema into
 TypeScript types, and its fetch client checks every path, parameter, body and

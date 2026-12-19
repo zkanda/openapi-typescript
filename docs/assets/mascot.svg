@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 4 156 132" role="img" aria-label="The Typehold water buffalo, happy">
+  <!-- Horns, shaped like { } -->
+  <path d="M66 76C40 76 25 70 22 56C21 49 17 46 7 42C17 38 21 35 22 28C24 14 34 8 50 9C41 13 37 19 36 29C35 36 32 40 28 42C33 45 36 49 37 54C39 61 48 63 66 62Z" fill="#F3E0B5" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="matrix(-1 0 0 1 160 0)">
+  <path d="M66 76C40 76 25 70 22 56C21 49 17 46 7 42C17 38 21 35 22 28C24 14 34 8 50 9C41 13 37 19 36 29C35 36 32 40 28 42C33 45 36 49 37 54C39 61 48 63 66 62Z" fill="#F3E0B5" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Ears -->
+  <path d="M54 78C42 72 30 76 24 84C32 92 46 92 56 86Z" fill="#7C8599" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48 82C42 79 37 80 33 83" stroke="#F4A7B9" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="matrix(-1 0 0 1 160 0)">
+  <path d="M54 78C42 72 30 76 24 84C32 92 46 92 56 86Z" fill="#7C8599" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48 82C42 79 37 80 33 83" stroke="#F4A7B9" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Head -->
+  <path d="M80 54C98 54 112 62 113 78C114 92 107 100 106 112C105 126 94 132 80 132C66 132 55 126 54 112C53 100 46 92 47 78C48 62 62 54 80 54Z" fill="#98A1B3" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M66 60C68 50 76 48 80 52C85 47 93 51 94 60C91 66 88 64 86 69C83 65 81 66 79 72C76 66 74 66 72 68C71 64 68 65 66 60Z" fill="#4A4F5E" stroke="#1C1A17" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Face -->
+  <path d="M57 86q6-8 12 0" stroke="#1C1A17" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="58" cy="96" rx="5" ry="3" fill="#F4A7B9"/>
+  <g transform="matrix(-1 0 0 1 160 0)">
+  <path d="M57 86q6-8 12 0" stroke="#1C1A17" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="58" cy="96" rx="5" ry="3" fill="#F4A7B9"/>
+  </g>
+  <path d="M80 99C98 99 105 107 105 116C105 127 94 132 80 132C66 132 55 127 55 116C55 107 62 99 80 99Z" fill="#E8DDD3" stroke="#1C1A17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="72" cy="111" rx="3" ry="2.4" fill="#1C1A17"/>
+  <g transform="matrix(-1 0 0 1 160 0)">
+  <ellipse cx="72" cy="111" rx="3" ry="2.4" fill="#1C1A17"/>
+  </g>
+  <path d="M72 121q8 6 16 0" stroke="#1C1A17" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
