@@ -17,7 +17,8 @@ export type TypeNode =
   /** indexed access, e.g. `T["index"]` */
   | { kind: "indexed"; object: TypeNode; index: string }
   | { kind: "array"; element: TypeNode }
-  | { kind: "tuple"; elements: TypeNode[] }
+  /** `rest` is the type of the items after `elements`: `[A, B, ...Rest[]]` */
+  | { kind: "tuple"; elements: TypeNode[]; rest?: TypeNode }
   | { kind: "union"; types: TypeNode[] }
   | { kind: "intersection"; types: TypeNode[] }
   | { kind: "object"; members: Member[] }
@@ -382,6 +383,9 @@ function printType(type: TypeNode, level: number): string {
     case "tuple": {
       const pad = INDENT.repeat(level);
       const elements = type.elements.map((t) => `${pad}${INDENT}${printType(t, level + 1)}`);
+      if (type.rest) {
+        elements.push(`${pad}${INDENT}...${printType({ kind: "array", element: type.rest }, level + 1)}`);
+      }
       return elements.length ? `[\n${elements.join(",\n")}\n${pad}]` : `[\n${pad}]`;
     }
     case "union":

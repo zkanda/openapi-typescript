@@ -100,6 +100,10 @@ async function main() {
 
   const outFile = path.isAbsolute(flags.output) ? new URL(`file://${flags.output}`) : new URL(flags.output, CWD);
   if (flags.check) {
+    if (!fs.existsSync(outFile)) {
+      error(`${flags.output} doesn’t exist. Run the same command without --check to create it.`);
+      process.exit(1);
+    }
     if (fs.readFileSync(outFile, "utf8") === result) {
       process.exit(0);
     }

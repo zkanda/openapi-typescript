@@ -478,6 +478,7 @@ export interface IntegerSubtype {
 export interface ArraySubtype {
   type: "array" | ["array", "null"];
   prefixItems?: (SchemaObject | ReferenceObject)[];
+  unevaluatedItems?: boolean | SchemaObject | ReferenceObject;
   items?: SchemaObject | ReferenceObject | (SchemaObject | ReferenceObject)[];
   minItems?: number;
   maxItems?: number;

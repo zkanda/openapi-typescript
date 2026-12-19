@@ -114,6 +114,17 @@ describe("CLI", () => {
       TIMEOUT,
     );
 
+    test("--check with no output file", async () => {
+      const result = await execa(cmd, [SMALL_SCHEMA, "--check", "-o", "test/fixtures/does-not-exist.ts"], {
+        cwd,
+        reject: false,
+        timeout: TIMEOUT,
+      });
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("test/fixtures/does-not-exist.ts doesn’t exist");
+      expect(result.stderr).not.toContain("ENOENT");
+    });
+
     test("unknown flag", async () => {
       const result = await execa(cmd, ["--array-length", SMALL_SCHEMA], { cwd, reject: false, timeout: TIMEOUT });
       expect(result.exitCode).toBe(1);

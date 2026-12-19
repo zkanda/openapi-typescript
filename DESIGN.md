@@ -22,7 +22,7 @@ Plain objects tagged by `kind`. Only what the generator emits is modeled:
 | `literal`               | `"foo"`, `1`, `true`             |
 | `ref`                   | `components`, `Record<K, V>`     |
 | `indexed`               | `T["key"]`                       |
-| `array`, `tuple`        | `T[]`, `[A, B]`                  |
+| `array`, `tuple`        | `T[]`, `[A, B]`, `[A, ...B[]]`   |
 | `union`, `intersection` | `A \| B`, `A & B`                |
 | `object`                | `{ key: T; }` (from `Member`s)   |
 | `verbatim`              | text from the `transform` option |
