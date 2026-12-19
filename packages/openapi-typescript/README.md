@@ -19,7 +19,7 @@ _Note: OpenAPI 2.x is supported with versions `5.x` and previous_
 
 ## Setup
 
-This library requires the latest version of [Node.js](https://nodejs.org) installed (20.x or higher recommended). With that present, run the following in your project:
+This library requires [Node.js](https://nodejs.org) 22 or later. With that present, run the following in your project:
 
 ```bash
 npm i -D @zkanda/openapi-typescript
@@ -81,7 +81,7 @@ type ErrorResponse =
 
 From here, you can use these types for any of the following (but not limited to):
 
-- Using an OpenAPI-supported fetch client (like [openapi-fetch](https://openapi-ts.dev/openapi-fetch/))
+- Using an OpenAPI-supported fetch client (like [openapi-fetch](https://github.com/zkanda/openapi-typescript/blob/main/docs/openapi-fetch/index.md))
 - Asserting types for other API requestBodies and responses
 - Building core business logic based on API types
 - Validating mock test data is up-to-date with the current schema
@@ -89,4 +89,4 @@ From here, you can use these types for any of the following (but not limited to)
 
 ## 📓 Docs
 
-[View Docs](https://openapi-ts.dev/)
+[View Docs](https://github.com/zkanda/openapi-typescript/tree/main/docs)
