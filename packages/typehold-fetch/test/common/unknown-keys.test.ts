@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, test } from "vite-plus/test";
-import { wrapAsPathBasedClient } from "../../src/index.js";
+import { type FetchOptions, type MaybeOptionalInit, type ParseAs, wrapAsPathBasedClient } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 
 type Json<T> = { headers: {}; content: { "application/json": T } };
@@ -147,6 +147,29 @@ describe("unknown keys", () => {
     expectTypeOf(text.data).toEqualTypeOf<string | undefined>();
     const stream = await client.request("get", "/items/{id}", { params, parseAs: "stream" });
     expectTypeOf(stream.data).toEqualTypeOf<ReadableStream<Uint8Array<ArrayBuffer>> | null | undefined>();
+
+    type Item = { name: string } | undefined;
+    const absent = await client.GET("/items/{id}", { params, parseAs: undefined });
+    expectTypeOf(absent.data).toEqualTypeOf<Item>();
+    const declared: FetchOptions<paths["/items/{id}"]["get"]> = { params };
+    expectTypeOf((await client.GET("/items/{id}", declared)).data).toEqualTypeOf<Item>();
+    expectTypeOf((await client.GET("/items/{id}", { ...declared })).data).toEqualTypeOf<Item>();
+    const maybeInit: MaybeOptionalInit<paths["/items/{id}"], "get"> = { params };
+    expectTypeOf((await client.GET("/items/{id}", maybeInit)).data).toEqualTypeOf<Item>();
+    const anyParseAs = await client.GET("/items/{id}", { params, parseAs: "text" as ParseAs });
+    expectTypeOf(anyParseAs.data).toEqualTypeOf<Item>();
+
+    // (if it might be undefined, the response might be parsed as JSON)
+    const raw = Math.random() > 2;
+    const maybe = await client.GET("/items/{id}", { params, parseAs: raw ? "text" : undefined });
+    expectTypeOf(maybe.data).toEqualTypeOf<string | Item>();
+    const optional: { params: typeof params; parseAs?: "text" } = { params };
+    expectTypeOf((await client.GET("/items/{id}", optional)).data).toEqualTypeOf<string | Item>();
+    const either = await client.GET("/items/{id}", { params, parseAs: raw ? "text" : "blob" });
+    expectTypeOf(either.data).toEqualTypeOf<string | Blob | undefined>();
+    const pathBased = await wrapAsPathBasedClient(client)["/items/{id}"].GET({ params, parseAs: "text" });
+    expectTypeOf(pathBased.data).toEqualTypeOf<string | undefined>();
+
     const options = { params, parseAs: "blob" } as const;
     const blob = await client.GET("/items/{id}", options);
     expectTypeOf(blob.data).toEqualTypeOf<Blob | undefined>();

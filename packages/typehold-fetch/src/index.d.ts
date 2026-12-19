@@ -195,39 +195,53 @@ export type MaybeOptionalInit<Params, Location extends keyof Params> =
     ? FetchOptions<FilterKeys<Params, Location>> | undefined
     : FetchOptions<FilterKeys<Params, Location>>;
 
+// What a `parseAs` value says about the response:
+// - a known value: the body is parsed that way
+// - maybe undefined: it may also be parsed as JSON, the default
+// - any value at all (e.g. from a `FetchOptions` variable): unknown, so assume the default
+type ParseAsOption<As> = ParseAs extends As
+  ? {}
+  : undefined extends As
+    ? { parseAs: NonNullable<As> | "json" }
+    : { parseAs: As };
+
+// Where `parseAs` is inferred from. The optional property alone would drop `undefined` from the
+// inferred type; the required one keeps it.
+type InferParseAs<As> = { parseAs: As } | { parseAs?: As };
+
 // The final init param to accept.
 // - Determines if the param is optional or not.
 // - Infers only `parseAs` from the argument. Everything else is checked against the schema’s own types,
 //   so TypeScript reports unknown keys in `params` and `body`.
 // - Performs arbitrary [key: string] addition, for fetch options this library doesn’t know (e.g. Next.js’ `next`).
-type InitParam<Init, As extends ParseAs> =
+type InitParam<Init, As extends ParseAs | undefined> =
   RequiredKeysOf<Init> extends never
-    ? [(Init & { parseAs?: As } & { [key: string]: unknown })?]
-    : [Init & { parseAs?: As } & { [key: string]: unknown }];
+    ? [(Init & InferParseAs<As> & { [key: string]: unknown })?]
+    : [Init & InferParseAs<As> & { [key: string]: unknown }];
 
 export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
   Method extends HttpMethod,
   Media extends MediaType,
-> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs = "json">(
+> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs | undefined = undefined>(
   url: Path,
   ...init: InitParam<MaybeOptionalInit<Paths[Path], Method>, As>
-) => Promise<FetchResponse<Paths[Path][Method], { parseAs: As }, Media>>;
+) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
 
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod,
   Path extends PathsWithMethod<Paths, Method>,
-  As extends ParseAs = "json",
+  As extends ParseAs | undefined = undefined,
 >(
   method: Method,
   url: Path,
   ...init: InitParam<MaybeOptionalInit<Paths[Path], Method>, As>
-) => Promise<FetchResponse<Paths[Path][Method], { parseAs: As }, Media>>;
+) => Promise<FetchResponse<Paths[Path][Method], ParseAsOption<As>, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs = "json">(
+  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs | undefined = undefined>(
     ...init: InitParam<MaybeOptionalInit<PathInfo, Method>, As>
-  ) => Promise<FetchResponse<PathInfo[Method], { parseAs: As }, Media>>;
+  ) => Promise<FetchResponse<PathInfo[Method], ParseAsOption<As>, Media>>;
 };
 
 export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
