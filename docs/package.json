@@ -9,9 +9,8 @@
     "update-contributors": "node scripts/update-contributors.js"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitepress": "1.6.4"
+    "vitepress": "2.0.0-alpha.21"
   }
 }
