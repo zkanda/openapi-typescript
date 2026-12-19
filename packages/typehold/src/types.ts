@@ -646,6 +646,7 @@ export interface GlobalContext {
   discriminators: {
     objects: Record<string, DiscriminatorObject>;
     refsHandled: string[];
+    propertiesHandled?: Record<string, string[]>;
   };
   emptyObjectsUnknown: boolean;
   excludeDeprecated: boolean;

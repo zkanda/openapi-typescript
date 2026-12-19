@@ -19,8 +19,8 @@ import {
   tsWithRequired,
   UNKNOWN,
 } from "../lib/ts.js";
-import { createDiscriminatorProperty, createRef, getEntries, parseRef } from "../lib/utils.js";
-import type { ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
+import { createDiscriminatorProperty, createRef, getEntries, isInUnion, parseRef } from "../lib/utils.js";
+import type { DiscriminatorObject, ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
 
 /** Top-level types that $refs can point into (see transform/index.ts) */
 const GENERATED_ROOTS = new Set(["paths", "webhooks", "components", "$defs"]);
@@ -43,18 +43,17 @@ function inlineRef($ref: string, options: TransformNodeOptions): TypeNode {
 }
 
 /**
- * Is this an object schema that says nothing about its properties, other than (maybe) which are `required`?
- * It generates `Record<string, never>`, which is fine alone but forbids every property when intersected.
+ * Is this a schema that says nothing about its properties, other than (maybe) which are `required`?
+ * An object generates `Record<string, never>`, which is fine alone but forbids every property when intersected.
  */
 function isBareObject(schemaObject: SchemaObject | ReferenceObject | undefined, options: TransformNodeOptions) {
-  if (!schemaObject || "$ref" in schemaObject || schemaObject.type !== "object") {
+  if (!schemaObject || "$ref" in schemaObject || (schemaObject.type && schemaObject.type !== "object")) {
     return false;
   }
-  const { additionalProperties, allOf, anyOf, oneOf, enum: enumValues, discriminator } = schemaObject;
+  const { additionalProperties, allOf, anyOf, oneOf, enum: enumValues } = schemaObject;
   const { properties, patternProperties, $defs } = schemaObject as Record<string, any>;
   return (
     !additionalProperties &&
-    !discriminator &&
     !enumValues &&
     (schemaObject.const === undefined || schemaObject.const === null) &&
     ![allOf, anyOf, oneOf].some((items) => items?.length) &&
@@ -142,12 +141,28 @@ export default function transformSchemaObject(
     );
   }
 
+  /** Get the discriminator properties a schema has a value for */
+  function getDiscriminatorProperties(path: string | undefined, own?: DiscriminatorObject): string[] {
+    const { objects, propertiesHandled } = options.ctx.discriminators;
+    const names = [(own ?? objects[path ?? ""])?.propertyName, ...(propertiesHandled?.[path ?? ""] ?? [])];
+    return [...new Set(names.filter((name) => name !== undefined))];
+  }
+
+  /** The discriminator properties this schema has its own value for, rather than the one it inherits */
+  const replaced = options.ctx.discriminators.refsHandled.includes(options.path ?? "")
+    ? (options.ctx.discriminators.propertiesHandled?.[options.path ?? ""] ?? [])
+    : (schemaObject as SchemaObject).discriminator
+      ? []
+      : getDiscriminatorProperties(options.path); // see transformSchemaObjectCore()
+
   /** Collect allOf with Omit<> for discriminators */
   function collectAllOfCompositions(items: (SchemaObject | ReferenceObject)[], required?: string[]): TypeNode[] {
     const output: TypeNode[] = [];
     for (const item of items) {
-      const discriminator =
-        ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
+      const omitted = getDiscriminatorProperties(
+        "$ref" in item ? item.$ref : undefined,
+        (item as SchemaObject).discriminator,
+      ).filter((name) => replaced.includes(name));
       let itemType: TypeNode;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
@@ -157,17 +172,16 @@ export default function transformSchemaObject(
         const resolved = options.ctx.resolve<SchemaObject>(item.$ref);
 
         // make keys required, if necessary
-        if (
-          resolved &&
-          typeof resolved === "object" &&
-          "properties" in resolved &&
-          // we have already handled this item (discriminator property was already added as required)
-          !options.ctx.discriminators.refsHandled.includes(item.$ref)
-        ) {
+        if (resolved && typeof resolved === "object" && "properties" in resolved) {
+          const isHandled = options.ctx.discriminators.refsHandled.includes(item.$ref);
           // add WithRequired<X, Y> if necessary
           const validRequired = (required ?? []).filter(
-            // (the discriminator property is omitted below)
-            (key) => !!resolved.properties?.[key] && key !== discriminator?.propertyName,
+            (key) =>
+              !!resolved.properties?.[key] &&
+              // the discriminator property is omitted below
+              !omitted.includes(key) &&
+              // or we have already added it as required
+              !(isHandled && resolved.required?.includes(key)),
           );
           if (validRequired.length) {
             itemType = tsWithRequired(itemType, validRequired, options.ctx.injectFooter);
@@ -183,8 +197,8 @@ export default function transformSchemaObject(
         itemType = transformSchemaObject({ ...item, required: itemRequired }, options);
       }
 
-      if (discriminator) {
-        output.push(tsOmit(itemType, [discriminator.propertyName]));
+      if (omitted.length) {
+        output.push(tsOmit(itemType, omitted));
       } else {
         output.push(itemType);
       }
@@ -199,9 +213,19 @@ export default function transformSchemaObject(
   let allOfItems = schemaObject.allOf ?? [];
   let required = schemaObject.required;
   const typedItems: typeof allOfItems = [];
-  for (const item of allOfItems) {
-    const resolved =
+  for (let item of allOfItems) {
+    let resolved =
       item && typeof item === "object" && "$ref" in item ? options.ctx.resolve<SchemaObject>(item.$ref) : item;
+    // extending a union this schema is part of would be circular, so take only what’s next to the oneOf/anyOf
+    if (
+      resolved &&
+      "$ref" in item &&
+      (resolved.oneOf?.length || resolved.anyOf?.length) &&
+      isInUnion(resolved, options.path ?? "", (ref) => options.ctx.resolve<SchemaObject>(ref))
+    ) {
+      resolved = { ...resolved, oneOf: undefined, anyOf: undefined } as SchemaObject;
+      item = resolved;
+    }
     if (!isBareObject(resolved, options)) {
       typedItems.push(item);
     } else if (Array.isArray(resolved?.required)) {
@@ -293,19 +317,21 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
 
     // type: array (with support for tuples)
     if (schemaObject.type === "array") {
+      // (items are schemas of their own, not part of this one)
+      const itemOptions = { ...options, path: createRef([options.path, "items"]) };
       // default to `unknown[]`
       let itemType: TypeNode = UNKNOWN;
       // tuple type
       if (schemaObject.prefixItems || Array.isArray(schemaObject.items)) {
         const prefixItems = schemaObject.prefixItems ?? (schemaObject.items as (SchemaObject | ReferenceObject)[]);
-        itemType = { kind: "tuple", elements: prefixItems.map((item) => transformSchemaObject(item, options)) };
+        itemType = { kind: "tuple", elements: prefixItems.map((item) => transformSchemaObject(item, itemOptions)) };
       }
       // standard array type
       else if (schemaObject.items) {
         if (hasKey(schemaObject.items, "type") && schemaObject.items.type === "array") {
-          itemType = { kind: "array", element: transformSchemaObject(schemaObject.items, options) };
+          itemType = { kind: "array", element: transformSchemaObject(schemaObject.items, itemOptions) };
         } else {
-          itemType = transformSchemaObject(schemaObject.items, options);
+          itemType = transformSchemaObject(schemaObject.items, itemOptions);
         }
       }
 
@@ -449,8 +475,9 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
     const hasExplicitPatternProperties =
       typeof patternProperties === "object" && patternProperties !== null && Object.keys(patternProperties).length > 0;
     const stringIndexTypes = [];
+    const valueOptions = { ...options, path: createRef([options.path, "additionalProperties"]) };
     if (hasExplicitAdditionalProperties) {
-      stringIndexTypes.push(transformSchemaObject(schemaObject.additionalProperties as SchemaObject, options));
+      stringIndexTypes.push(transformSchemaObject(schemaObject.additionalProperties as SchemaObject, valueOptions));
     }
     if (hasImplicitAdditionalProperties || (!schemaObject.additionalProperties && options.ctx.additionalProperties)) {
       stringIndexTypes.push(UNKNOWN);
@@ -460,7 +487,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
         patternProperties as Record<string, SchemaObject | ReferenceObject>,
         options.ctx,
       )) {
-        stringIndexTypes.push(transformSchemaObject(v, options));
+        stringIndexTypes.push(transformSchemaObject(v, valueOptions));
       }
     }
 
